@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="dashboard/nfs-ds.css">
+  <link rel="stylesheet" href="dashboard/material-icons.css">
+  <link rel="stylesheet" href="dashboard/theme-overrides.css">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    .sit-kpi{grid-column:span 1}
+    @keyframes sitDocIn{0%{transform:translateY(14px) rotate(-6deg);opacity:0}60%{transform:translateY(-3px) rotate(2deg);opacity:1}100%{transform:translateY(0) rotate(0)}}
+    @keyframes sitTickIn{0%{stroke-dashoffset:24}100%{stroke-dashoffset:0}}
+    @keyframes sitTabIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+    @keyframes sitFadeIn{0%{opacity:0}100%{opacity:1}}
+    @keyframes sitPopIn{0%{opacity:0;transform:translateY(16px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes sitSlideUp{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:translateY(0)}}
+    main>sc-if>div,main>sc-if>div>div{animation:sitTabIn 320ms cubic-bezier(.4,0,.2,1) both}
+    main>sc-if>div>div{animation-delay:40ms}
+    .sit-pop{animation:sitPopIn 260ms cubic-bezier(.34,1.3,.64,1) both}
+    .sit-dim{animation:sitFadeIn 200ms ease-out both}
+    .sit-menu{animation:sitPopIn 180ms cubic-bezier(.34,1.3,.64,1) both;transform-origin:top right}
+    .sit-sheet{animation:sitSlideUp 320ms cubic-bezier(.4,0,.2,1) both}
+    .sit-fysel{background-image:none !important;-webkit-appearance:none !important;appearance:none !important}
+    .sit-fysel::-ms-expand{display:none}
+    .sit-pop input:not([type=file]),.sit-pop select,.sit-pop textarea{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--border-strong);border-radius:8px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;color:var(--ink-900)}
+    .sit-fysel option{background:#fff;color:rgb(46,36,22)}
+    .sit-tbl th select option{background:#fff;color:rgb(46,36,22);font-weight:500;padding:8px 10px}
+    .sit-toast{animation:sitSlideUp 240ms cubic-bezier(.4,0,.2,1) both}
+    @keyframes sitPulse{0%{box-shadow:0 0 0 0 rgba(244,180,0,0.45)}100%{box-shadow:0 0 0 14px rgba(244,180,0,0)}}
+    main [style*="border:1px solid transparent;border-radius:16px"]:hover{box-shadow:rgba(46,36,22,0.09) 0 10px 28px,rgba(244,180,0,0.22) 0 0 0 4px !important}
+    @media (max-width:1180px){.sit-kpis{grid-template-columns:repeat(3,minmax(0,1fr)) !important}}
+    @media (max-width:760px){.sit-kpis{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+    .sit-tbl input:disabled,.sit-tbl select:disabled,.sit-tbl textarea:disabled{background:transparent;border-color:transparent;color:var(--ink-900);padding-left:0;opacity:1;-webkit-text-fill-color:var(--ink-900)}
+    .sit-tbl select:disabled{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-image:none;padding-right:0}
+    .sit-tbl select:disabled::-ms-expand{display:none}
+    select:disabled,select[disabled]{appearance:none !important;-webkit-appearance:none !important;-moz-appearance:none !important;background-image:none !important;background-color:transparent !important;border-color:transparent !important;padding-left:0 !important;padding-right:0 !important;opacity:1;color:var(--ink-900);-webkit-text-fill-color:var(--ink-900);text-indent:0}
+    select:disabled::-ms-expand,select[disabled]::-ms-expand{display:none}
+    .sit-sheet input:disabled,.sit-sheet textarea:disabled{opacity:1;-webkit-text-fill-color:var(--ink-900);resize:none}
+    .sit-tbl input,.sit-tbl select,.sit-tbl textarea{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid var(--border-strong);border-radius:7px;background:#fff;font-size:12.5px;color:var(--ink-900);font-family:'Work Sans',sans-serif}
+    .sit-tbl th{text-align:left;padding:10px 12px;font-size:12px;font-weight:600;color:var(--ink-700);background:rgb(253,240,205);white-space:nowrap}
+    .sit-tbl td{padding:8px 8px;border-top:1px solid var(--border-soft);vertical-align:top}
+    .sit-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
+    .sit-cfl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:var(--ink-700)}
+    .sit-cf{box-sizing:border-box;min-height:34px;padding:7px 10px;border:1px solid rgb(232,215,170);border-radius:8px;background:#fff;font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;color:var(--ink-700)}
+    select.sit-cf{appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer;min-width:150px;padding-right:30px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23543a25'><path d='M7 10l5 5 5-5z'/></svg>");background-repeat:no-repeat;background-position:right 8px center}
+    .sit-cf option{background:#fff;color:rgb(46,36,22);font-weight:500}
+    .sit-cf:focus-visible{outline:2px solid rgb(176,124,44);outline-offset:1px}
+  </style>
+</helmet>
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#3a2d1c"></rect><rect x="60" y="60" width="80" height="56" rx="8" fill="#f4b400"></rect><rect x="60" y="128" width="80" height="12" rx="6" fill="#fffdf7"></rect></svg></template>
+<div data-screen-label="SIT Admin Dashboard" style="min-height:100vh;color:var(--ink-600);font-size:14px;font-family:'Work Sans',sans-serif;background:rgb(249,246,239)">
+  <header style="position:sticky;top:0;z-index:15;background:rgb(255,253,249);border-bottom:1px solid var(--border);padding:10px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="assets/niti-logo-white.svg" alt="NITI Aayog" style="height:44px;width:auto;filter:brightness(0.2)">
+      <div>
+        <div style="font-family:Poppins,sans-serif;font-size:18px;font-weight:700;color:var(--navy-800);letter-spacing:0.01em">STATE SUPPORT MISSION (SSM)</div>
+        <div style="display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;margin-top:3px"><span style="font-size:13.5px;color:var(--ink-500)">State <strong style="font-size:14px;color:var(--ink-900);font-weight:600">{{ stateName }}</strong></span><span style="font-size:13.5px;color:var(--ink-500)">SIT <strong style="font-size:14px;color:var(--ink-900);font-weight:600">{{ sitName }}</strong></span></div>
+      </div>
+    </div>
+    <div style="position:relative">
+      <button onClick="{{ toggleMenu }}" style="display:flex;align-items:center;gap:10px;border:none;background:transparent;cursor:pointer;padding:4px 6px;border-radius:8px;font-family:'Work Sans',sans-serif" style-hover="background:var(--surface-1)">
+        <span style="width:36px;height:36px;border-radius:50%;background:var(--navy-800);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px">SA</span>
+        <span style="text-align:left"><span style="display:block;font-size:11.5px;color:var(--ink-500)">Welcome,</span><span style="display:block;font-size:13.5px;font-weight:600;color:var(--ink-900)">SIT Admin</span></span>
+        <span class="material-icons" style="font-size:18px;color:var(--ink-500)">expand_more</span>
+      </button>
+      <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ toggleMenu }}" style="position:fixed;inset:0;z-index:29"></div>
+        <div class="sit-menu" style="position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:rgba(46,36,22,0.16) 0 12px 32px;min-width:230px;padding:6px;z-index:30">
+          <div style="padding:9px 12px;font-size:13px;color:var(--ink-900);font-weight:600;border-bottom:1px solid var(--border-soft)">SIT Admin<span style="display:block;font-weight:400;font-size:11.5px;color:var(--ink-500)">sit.goa@niti.gov.in</span></div>
+          <button onClick="{{ openProfile }}" style="display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border:none;background:transparent;border-radius:7px;font-family:'Work Sans',sans-serif;font-size:13px;color:var(--ink-700);cursor:pointer;text-align:left;margin-top:4px" style-hover="background:var(--surface-1)"><span class="material-icons" style="font-size:17px">person</span>My profile</button>
+          <button onClick="{{ openAbout }}" style="display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;padding:9px 12px;border:none;background:transparent;border-radius:7px;font-family:'Work Sans',sans-serif;font-size:13px;color:var(--ink-700);cursor:pointer;text-align:left" style-hover="background:var(--surface-1)"><span style="display:flex;align-items:center;gap:9px"><span class="material-icons" style="font-size:17px">info</span>About SIT</span><span style="font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:{{ aboutBadgeBg }};color:{{ aboutBadgeFg }}">{{ aboutBadge }}</span></button>
+          <button style="display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border:none;background:transparent;border-radius:7px;font-family:'Work Sans',sans-serif;font-size:13px;color:var(--ink-700);cursor:pointer;text-align:left" style-hover="background:var(--surface-1)"><span class="material-icons" style="font-size:17px">settings</span>Settings</button>
+          <button style="display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border:none;background:transparent;border-radius:7px;font-family:'Work Sans',sans-serif;font-size:13px;color:var(--red-600);cursor:pointer;text-align:left" style-hover="background:var(--surface-1)"><span class="material-icons" style="font-size:17px">logout</span>Logout</button>
+        </div>
+      </sc-if>
+    </div>
+  </header>
+
+  <main style="max-width:1320px;margin:0 auto;padding:24px 28px 60px;display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap">
+        <span style="font-size:12.5px;color:var(--ink-500)">SSM</span><span class="material-icons" style="font-size:16px;color:var(--ink-500)">chevron_right</span>
+        <span style="font-size:12.5px;color:var(--ink-500)">Dashboard · {{ viewLabel }}</span>
+        <button onClick="{{ toggleLki }}" style="display:inline-flex;align-items:center;gap:8px;margin-left:10px;padding:8px 16px;border:1px solid rgb(84,58,37);border-radius:999px;background:{{ lkiBtnBg }};color:{{ lkiBtnFg }};font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background 180ms ease,color 180ms ease" style-hover="filter:brightness(0.97)"><span class="material-icons" style="font-size:18px">{{ lkiBtnIcon }}</span>{{ lkiBtnLabel }}</button>
+        <sc-if value="{{ lkiView }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgb(253,240,205);color:rgb(176,124,44)"><span class="material-icons" style="font-size:14px">visibility</span>Showing LKI data</span></sc-if>
+      </div>
+      <div style="display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid rgb(232,223,201);border-radius:999px;background:#fff;flex-shrink:0">
+        <button onClick="{{ viewAll }}" style="padding:7px 16px;border:none;border-radius:999px;background:{{ allBg }};color:{{ allFg }};font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;transition:background 200ms ease,color 200ms ease">Cumulative</button>
+        <span style="position:relative;display:inline-flex;align-items:center"><select class="sit-fysel" value="{{ viewFySel }}" onChange="{{ onViewFy }}" style="padding:7px 32px 7px 14px;border:none;border-radius:999px;background:{{ fyBg }};color:{{ fyFg }};font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;appearance:none;-webkit-appearance:none;-moz-appearance:none;background-image:none;transition:background 200ms ease,color 200ms ease"><option value="">Financial year wise</option><sc-for list="{{ fyOptions }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">FY {{ o.v }}</option></sc-for></select><span class="material-icons" style="position:absolute;right:10px;font-size:18px;color:{{ fyFg }};pointer-events:none;transition:color 200ms ease">expand_more</span></span>
+      </div>
+    </div>
+
+    <div class="sit-kpis" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px">
+      <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:16px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease;min-width:0">
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:10px;background:rgb(253,240,205);color:rgb(176,124,44);display:flex;align-items:center;justify-content:center;flex:0 0 38px"><span class="material-icons" style="font-size:22px">description</span></span><div style="font-family:Poppins,sans-serif;font-size:13px;font-weight:600;color:var(--ink-900);line-height:1.25">Total Funds Sanctioned</div></div>
+        <div style="font-family:Poppins,sans-serif;font-size:28px;font-weight:700;color:var(--ink-900);line-height:1;margin-top:12px">{{ kSanctionedA }}</div>
+        <div style="font-size:11.5px;color:var(--ink-500);margin-top:5px">{{ kSanctionedSub }}</div>
+      </div>
+      <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:16px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease;min-width:0">
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:10px;background:rgb(239,231,211);color:rgb(84,58,37);display:flex;align-items:center;justify-content:center;flex:0 0 38px"><span class="material-icons" style="font-size:22px">account_balance</span></span><div style="font-family:Poppins,sans-serif;font-size:13px;font-weight:600;color:var(--ink-900);line-height:1.25">Total Funds Disbursed</div></div>
+        <div style="font-family:Poppins,sans-serif;font-size:28px;font-weight:700;color:var(--ink-900);line-height:1;margin-top:12px">{{ kDisbursedA }}</div>
+        <div style="font-size:11.5px;color:var(--ink-500);margin-top:5px">Filled by NITI Super Admin</div>
+      </div>
+      <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:16px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease;min-width:0">
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:10px;background:var(--green-100);color:var(--green-600);display:flex;align-items:center;justify-content:center;flex:0 0 38px"><span class="material-icons" style="font-size:22px">task_alt</span></span><div style="font-family:Poppins,sans-serif;font-size:13px;font-weight:600;color:var(--ink-900);line-height:1.25">Funds Utilised</div></div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-top:12px"><span style="font-family:Poppins,sans-serif;font-size:28px;font-weight:700;color:var(--ink-900);line-height:1;white-space:nowrap">{{ kUtilisedA }}</span><span style="font-family:Poppins,sans-serif;font-size:16px;font-weight:600;color:var(--green-600)">({{ kUtilPctA }}%)</span></div>
+        <div style="height:6px;border-radius:3px;background:rgb(232,223,201);margin-top:9px;overflow:hidden"><div style="height:100%;width:{{ kUtilBar }};background:var(--green-600);border-radius:3px"></div></div>
+      </div>
+      <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:16px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease;min-width:0">
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:10px;background:rgb(239,231,211);color:rgb(84,58,37);display:flex;align-items:center;justify-content:center;flex:0 0 38px"><span class="material-icons" style="font-size:22px">groups</span></span><div style="font-family:Poppins,sans-serif;font-size:13px;font-weight:600;color:var(--ink-900);line-height:1.25">{{ kTeamTitle }}</div></div>
+        <div style="display:flex;align-items:flex-end;gap:18px;margin-top:12px">
+          <div><div style="font-family:Poppins,sans-serif;font-size:28px;font-weight:700;color:var(--ink-900);line-height:1">{{ kPiuA }}</div><div style="font-size:11.5px;color:var(--ink-500);margin-top:4px">{{ kPiuLabel }}</div></div>
+          <sc-if value="{{ notLki }}" hint-placeholder-val="{{ true }}"><div style="width:1px;align-self:stretch;background:rgb(232,223,201)"></div>
+          <div><div style="font-family:Poppins,sans-serif;font-size:28px;font-weight:700;color:var(--ink-900);line-height:1">{{ kMneA }}</div><div style="font-size:11.5px;color:var(--ink-500);margin-top:4px">M&amp;E joined</div></div></sc-if>
+        </div>
+      </div>
+      <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:16px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease;min-width:0">
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:10px;background:rgb(253,240,205);color:rgb(176,124,44);display:flex;align-items:center;justify-content:center;flex:0 0 38px"><span class="material-icons" style="font-size:22px">menu_book</span></span><div style="font-family:Poppins,sans-serif;font-size:13px;font-weight:600;color:var(--ink-900);line-height:1.25">Outputs</div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,auto);gap:12px;margin-top:12px;justify-content:start">
+          <div><div style="font-family:Poppins,sans-serif;font-size:28px;font-weight:700;color:var(--ink-900);line-height:1">{{ kPubsA }}</div><div style="font-size:11.5px;color:var(--ink-500);margin-top:4px">Publications</div></div>
+          <div><div style="font-family:Poppins,sans-serif;font-size:28px;font-weight:700;color:var(--ink-900);line-height:1">{{ kWorkshopsA }}</div><div style="font-size:11.5px;color:var(--ink-500);margin-top:4px">Workshops</div></div>
+          <div><div style="font-family:Poppins,sans-serif;font-size:28px;font-weight:700;color:var(--ink-900);line-height:1">{{ kNfsA }}</div><div style="font-size:11.5px;color:var(--ink-500);margin-top:4px">NFS inputs</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:14px 18px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease">
+      <div style="flex:1;min-width:220px"><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">Quarterly Report Back</div><div style="font-size:12.5px;color:var(--ink-500);margin-top:2px">Fill the stepped form online, submit, download the PDF for signature and upload the signed copy.</div></div>
+      <button onClick="{{ openReport }}" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:none;border-radius:999px;background:rgb(84,58,37);color:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer" style-hover="filter:brightness(1.15)"><span class="material-icons" style="font-size:18px">edit_note</span>Open Report Back form</button>
+      <span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:6px 12px;border-radius:999px;background:{{ repStBg }};color:{{ repStFg }}"><span class="material-icons" style="font-size:14px">{{ repStIcon }}</span>{{ repStLabel }}</span>
+    </div>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid rgb(232,223,201)">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+        <button onClick="{{ t.onPick }}" style="padding:11px 16px;border:none;border-bottom:3px solid {{ t.line }};margin-bottom:-2px;background:transparent;font-family:'Work Sans',sans-serif;font-size:13.5px;font-weight:600;color:{{ t.fg }};cursor:pointer;display:flex;align-items:center;gap:8px;transition:color 180ms ease,border-color 220ms ease" style-hover="color:rgb(84,58,37)"><span class="material-icons" style="font-size:18px">{{ t.icon }}</span>{{ t.label }}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ tabDocs }}" hint-placeholder-val="{{ true }}">
+      <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:18px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px"><div style="display:flex;align-items:baseline;gap:10px"><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">Documents</div><div style="font-size:12.5px;color:var(--ink-500)">· {{ docsScope }}</div></div><button data-doc="other" onClick="{{ openUpload }}" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid rgb(84,58,37);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:17px">upload_file</span>Upload document</button></div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:12px 14px;margin-bottom:12px;border:1px solid rgb(232,223,201);border-radius:12px;background:rgb(255,251,240)">
+          <label class="sit-cfl">Financial year<select class="sit-cf" value="{{ cfDoc.fy }}" onChange="{{ cfDoc.onFy }}"><sc-for list="{{ cfDoc.fyOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select></label>
+          <label class="sit-cfl">Quarter<select class="sit-cf" value="{{ cfDoc.q }}" onChange="{{ cfDoc.onQ }}"><sc-for list="{{ cfDoc.qOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select></label>
+          <label class="sit-cfl">Category<select class="sit-cf" value="{{ cfDoc.cat }}" onChange="{{ cfDoc.onCat }}"><option value="">All categories</option><option value="Sanction Order">Sanction Order</option><option value="Utilisation Certificate">Utilisation Certificate</option><option value="Report Back">Report Back</option><option value="Notification">Notification</option><option value="Others">Others</option></select></label>
+          <label class="sit-cfl">Uploaded from<input type="date" class="sit-cf" min="{{ cfDoc.min }}" max="{{ cfDoc.max }}" value="{{ cfDoc.from }}" onChange="{{ cfDoc.onFrom }}"></label>
+          <label class="sit-cfl">Uploaded to<input type="date" class="sit-cf" min="{{ cfDoc.min }}" max="{{ cfDoc.max }}" value="{{ cfDoc.to }}" onChange="{{ cfDoc.onTo }}"></label>
+          <sc-if value="{{ cfDoc.active }}" hint-placeholder-val="{{ false }}"><button onClick="{{ cfDoc.onClear }}" style="display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border:1px solid rgb(84,58,37);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" aria-hidden="true" style="font-size:16px">filter_alt_off</span>Clear filters</button></sc-if>
+          <div style="flex:1;min-width:220px;display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;color:var(--ink-500);text-align:right"><span class="material-icons" aria-hidden="true" style="font-size:15px">link</span><span>{{ cfDoc.note }}</span></div>
+        </div>
+        <sc-if value="{{ hasDocs }}" hint-placeholder-val="{{ true }}"><div style="overflow-x:auto"><table class="sit-tbl" style="min-width:640px">
+          <thead><tr><th>FY</th><th>Document</th><th>Category</th><th>Amount</th><th>UC Status</th><th>Date of upload</th><th style="text-align:right">Attachment</th></tr></thead>
+          <tbody><sc-for list="{{ docs }}" as="d" hint-placeholder-count="3">
+            <tr><td style="padding:12px 12px">{{ d.fy }}</td><td style="padding:12px 12px;color:var(--ink-900)">{{ d.name }}</td><td style="padding:12px 12px;color:var(--ink-500)">{{ d.cat }}</td><td style="padding:12px 12px">{{ d.amount }}</td><td style="padding:12px 12px"><span style="color:{{ d.color }};font-weight:600">{{ d.status }}</span></td><td style="padding:12px 12px;white-space:nowrap;color:var(--ink-500)">{{ d.when }}</td><td style="padding:10px 12px;text-align:right"><button style="border:none;background:transparent;color:rgb(84,58,37);cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600"><span class="material-icons" style="font-size:17px">download</span>PDF</button></td></tr>
+          </sc-for></tbody>
+        </table></div></sc-if>
+        <sc-if value="{{ noDocs }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:36px 20px;text-align:center"><svg width="96" height="72" viewBox="0 0 96 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="14" y="14" width="68" height="48" rx="8" fill="rgb(253,240,205)"></rect><rect x="22" y="24" width="52" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="36" width="36" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="48" width="24" height="6" rx="3" fill="rgb(232,215,170)"></rect><circle cx="74" cy="54" r="12" fill="#fff" stroke="rgb(176,124,44)" stroke-width="2"></circle><path d="M70 50l8 8M78 50l-8 8" stroke="rgb(176,124,44)" stroke-width="2" stroke-linecap="round"></path></svg><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">No data available</div><div style="font-size:12.5px;color:var(--ink-500);max-width:360px">No documents for {{ viewLabelLower }}. Change the filter or upload a document.</div></div></sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ tabTeam }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;background:rgb(239,231,211);font-size:12.5px;color:var(--ink-900);line-height:1.5"><span class="material-icons" style="font-size:20px;color:rgb(84,58,37)">visibility</span><span style="flex:1">Team structure is view-only. Updates come through the Quarterly Report Back; other changes are made by the NITI Super Admin on request.</span><button onClick="{{ reqTeamEdit }}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid rgb(84,58,37);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:17px">lock_open</span>Request change</button></div>
+
+        <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:18px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px"><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">Leadership</div><span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--ink-500);background:rgb(239,231,211);border-radius:999px;padding:4px 10px"><span class="material-icons" style="font-size:14px">visibility</span>View only</span></div>
+          <sc-if value="{{ hasLead }}" hint-placeholder-val="{{ true }}"><div style="overflow-x:auto"><table class="sit-tbl">
+            <thead><tr><th>Name</th><th>Email</th><th>Designation</th><th>Mobile no.</th><th>Tenure <span style="color:var(--red-600)">*</span></th><th>NITI nodal for State <span style="color:var(--red-600)">*</span></th></tr></thead>
+            <tbody><sc-for list="{{ leadRows }}" as="r" hint-placeholder-count="1">
+              <tr>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.name }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.email }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.designation }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.mobile }}</div></td>
+                <td><div style="display:flex;gap:6px;align-items:center"><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.tenureFrom }}</div><span style="color:var(--ink-500)">to</span><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.tenureTo }}</div></div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.nodal }}</div></td>
+                              </tr>
+            </sc-for></tbody>
+          </table></div></sc-if>
+        <sc-if value="{{ noLead }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:36px 20px;text-align:center"><svg width="96" height="72" viewBox="0 0 96 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="14" y="14" width="68" height="48" rx="8" fill="rgb(253,240,205)"></rect><rect x="22" y="24" width="52" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="36" width="36" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="48" width="24" height="6" rx="3" fill="rgb(232,215,170)"></rect><circle cx="74" cy="54" r="12" fill="#fff" stroke="rgb(176,124,44)" stroke-width="2"></circle><path d="M70 50l8 8M78 50l-8 8" stroke="rgb(176,124,44)" stroke-width="2" stroke-linecap="round"></path></svg><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">No data available</div><div style="font-size:12.5px;color:var(--ink-500);max-width:360px">No leadership details have been reported yet.</div></div></sc-if>
+        </div>
+
+        <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:18px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px"><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">Programme Implementation Unit (PIU)</div><span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--ink-500);background:rgb(239,231,211);border-radius:999px;padding:4px 10px"><span class="material-icons" style="font-size:14px">visibility</span>View only</span></div>
+          <sc-if value="{{ hasPiu }}" hint-placeholder-val="{{ true }}"><div style="overflow-x:auto"><table class="sit-tbl">
+            <thead><tr><th>Name of professional</th><th>Designation</th><th>Sector</th><th>Date of joining</th><th>Mobile no.</th><th>Email</th><th>Status of engagement</th><th>Other remarks</th></tr></thead>
+            <tbody><sc-for list="{{ piuRows }}" as="r" hint-placeholder-count="3">
+              <tr>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.name }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.designation }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.sector }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.doj }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.mobile }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.email }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.status }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.remarks }}</div></td>
+                              </tr>
+            </sc-for></tbody>
+          </table></div></sc-if>
+        <sc-if value="{{ noPiu }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:36px 20px;text-align:center"><svg width="96" height="72" viewBox="0 0 96 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="14" y="14" width="68" height="48" rx="8" fill="rgb(253,240,205)"></rect><rect x="22" y="24" width="52" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="36" width="36" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="48" width="24" height="6" rx="3" fill="rgb(232,215,170)"></rect><circle cx="74" cy="54" r="12" fill="#fff" stroke="rgb(176,124,44)" stroke-width="2"></circle><path d="M70 50l8 8M78 50l-8 8" stroke="rgb(176,124,44)" stroke-width="2" stroke-linecap="round"></path></svg><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">No data available</div><div style="font-size:12.5px;color:var(--ink-500);max-width:360px">No PIU professionals have been reported yet.</div></div></sc-if>
+        </div>
+
+        <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:18px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px"><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">Monitoring &amp; Evaluation (M&amp;E) Unit</div><span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--ink-500);background:rgb(239,231,211);border-radius:999px;padding:4px 10px"><span class="material-icons" style="font-size:14px">visibility</span>View only</span></div>
+          <sc-if value="{{ hasMne }}" hint-placeholder-val="{{ true }}"><div style="overflow-x:auto"><table class="sit-tbl">
+            <thead><tr><th>Name of professional</th><th>Designation</th><th>Sector</th><th>Date of joining</th><th>Mobile no.</th><th>Email</th><th>Status of engagement</th><th>Other remarks</th></tr></thead>
+            <tbody><sc-for list="{{ mneRows }}" as="r" hint-placeholder-count="2">
+              <tr>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.name }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.designation }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.sector }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.doj }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.mobile }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.email }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.status }}</div></td>
+                <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.remarks }}</div></td>
+                              </tr>
+            </sc-for></tbody>
+          </table></div></sc-if>
+        <sc-if value="{{ noMne }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:36px 20px;text-align:center"><svg width="96" height="72" viewBox="0 0 96 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="14" y="14" width="68" height="48" rx="8" fill="rgb(253,240,205)"></rect><rect x="22" y="24" width="52" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="36" width="36" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="48" width="24" height="6" rx="3" fill="rgb(232,215,170)"></rect><circle cx="74" cy="54" r="12" fill="#fff" stroke="rgb(176,124,44)" stroke-width="2"></circle><path d="M70 50l8 8M78 50l-8 8" stroke="rgb(176,124,44)" stroke-width="2" stroke-linecap="round"></path></svg><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">No data available</div><div style="font-size:12.5px;color:var(--ink-500);max-width:360px">No M&amp;E Unit members have been reported yet.</div></div></sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ tabFunds }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:18px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px"><div><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">Fund allocation and utilisation · {{ fundsScope }}</div><div style="font-size:12.5px;color:var(--ink-500);margin-top:2px">Quarter columns show utilisation in that quarter, as reported through the Quarterly Report Back. Amounts in ₹.</div></div><span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--ink-500);background:rgb(239,231,211);border-radius:999px;padding:4px 10px"><span class="material-icons" style="font-size:14px">visibility</span>View only</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:12px 14px;margin-bottom:12px;border:1px solid rgb(232,223,201);border-radius:12px;background:rgb(255,251,240)">
+          <label class="sit-cfl">Financial year<select class="sit-cf" value="{{ cfFund.fy }}" onChange="{{ cfFund.onFy }}"><sc-for list="{{ cfFund.fyOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select></label>
+          <label class="sit-cfl">Quarter<select class="sit-cf" value="{{ cfFund.q }}" onChange="{{ cfFund.onQ }}"><sc-for list="{{ cfFund.qOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select></label>
+          <sc-if value="{{ cfFund.active }}" hint-placeholder-val="{{ false }}"><button onClick="{{ cfFund.onClear }}" style="display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border:1px solid rgb(84,58,37);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" aria-hidden="true" style="font-size:16px">filter_alt_off</span>Clear filters</button></sc-if>
+          <div style="flex:1;min-width:220px;display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;color:var(--ink-500);text-align:right"><span class="material-icons" aria-hidden="true" style="font-size:15px">link</span><span>{{ cfFund.note }}</span></div>
+        </div>
+        <sc-if value="{{ hasFunds }}" hint-placeholder-val="{{ true }}"><div style="overflow-x:auto"><table class="sit-tbl" style="min-width:900px">
+          <thead><tr><th>FY</th><th>Disbursed</th><th style="display:{{ fundCols.c0 }}">Q1 (Apr–Jun)</th><th style="display:{{ fundCols.c1 }}">Q2 (Jul–Sep)</th><th style="display:{{ fundCols.c2 }}">Q3 (Oct–Dec)</th><th style="display:{{ fundCols.c3 }}">Q4 (Jan–Mar)</th><th>Total utilised</th><th>Balance</th><th>Status</th></tr></thead>
+          <tbody><sc-for list="{{ fundRows }}" as="f" hint-placeholder-count="4">
+            <tr style="background:{{ f.bg }}"><td style="padding:12px;font-weight:600;color:var(--ink-900)">{{ f.fy }}</td><td style="padding:12px;white-space:nowrap">{{ f.disbursed }}</td><td style="padding:12px;white-space:nowrap;display:{{ f.c0 }}">{{ f.q0 }}</td><td style="padding:12px;white-space:nowrap;display:{{ f.c1 }}">{{ f.q1 }}</td><td style="padding:12px;white-space:nowrap;display:{{ f.c2 }}">{{ f.q2 }}</td><td style="padding:12px;white-space:nowrap;display:{{ f.c3 }}">{{ f.q3 }}</td><td style="padding:12px;white-space:nowrap;font-weight:700;color:var(--ink-900)">{{ f.total }}</td><td style="padding:12px;white-space:nowrap;color:{{ f.balColor }};font-weight:600">{{ f.balance }}</td><td style="padding:12px"><span style="font-size:11.5px;font-weight:600;color:{{ f.stFg }}">{{ f.st }}</span></td></tr>
+          </sc-for></tbody>
+        </table></div></sc-if>
+        <sc-if value="{{ noFunds }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:36px 20px;text-align:center"><svg width="96" height="72" viewBox="0 0 96 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="14" y="14" width="68" height="48" rx="8" fill="rgb(253,240,205)"></rect><rect x="22" y="24" width="52" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="36" width="36" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="48" width="24" height="6" rx="3" fill="rgb(232,215,170)"></rect><circle cx="74" cy="54" r="12" fill="#fff" stroke="rgb(176,124,44)" stroke-width="2"></circle><path d="M70 50l8 8M78 50l-8 8" stroke="rgb(176,124,44)" stroke-width="2" stroke-linecap="round"></path></svg><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">No data available</div><div style="font-size:12.5px;color:var(--ink-500);max-width:360px">No fund allocation has been reported for {{ viewLabelLower }}.</div></div></sc-if>
+      </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ tabActs }}" hint-placeholder-val="{{ false }}">
+      <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:18px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px"><div><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">SIT Activities</div><div style="font-size:12.5px;color:var(--ink-500);margin-top:2px">As reported through the Quarterly Report Back. Completed workshops and conferences count towards the dashboard.</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-500)"><span class="material-icons" aria-hidden="true" style="font-size:15px">link</span>{{ cfAct.note }}</span>
+          <span style="font-size:12px;color:var(--ink-500)">{{ actCount }}</span>
+          <span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--ink-500);background:rgb(239,231,211);border-radius:999px;padding:4px 10px"><span class="material-icons" style="font-size:14px">visibility</span>View only</span></div></div>
+        <div style="overflow-x:auto;padding-bottom:{{ actPadB }}"><table class="sit-tbl">
+          <thead><tr><th style="min-width:110px"><select value="{{ actFY }}" onChange="{{ onActFY }}" style="appearance:none;-webkit-appearance:none;border:1px solid rgb(232,215,170);border-radius:7px;background:#fff;font-family:'Work Sans',sans-serif;font-size:12px;font-weight:600;color:var(--ink-700);cursor:pointer;padding:6px 26px 6px 10px;margin:-4px 0;width:auto;min-width:max-content;background-image:url(&quot;data:image/svg+xml;utf8,&lt;svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23543a25'&gt;&lt;path d='M7 10l5 5 5-5z'/&gt;&lt;/svg&gt;&quot;);background-repeat:no-repeat;background-position:right 8px center"><sc-for list="{{ cfAct.fyOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select></th><th style="min-width:110px"><select value="{{ actFQ }}" onChange="{{ onActFQ }}" style="appearance:none;-webkit-appearance:none;border:1px solid rgb(232,215,170);border-radius:7px;background:#fff;font-family:'Work Sans',sans-serif;font-size:12px;font-weight:600;color:var(--ink-700);cursor:pointer;padding:6px 26px 6px 10px;margin:-4px 0;width:auto;min-width:max-content;background-image:url(&quot;data:image/svg+xml;utf8,&lt;svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23543a25'&gt;&lt;path d='M7 10l5 5 5-5z'/&gt;&lt;/svg&gt;&quot;);background-repeat:no-repeat;background-position:right 8px center"><sc-for list="{{ cfAct.qOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select></th><th>Type of activity</th><th style="min-width:160px"><select value="{{ actFStatus }}" onChange="{{ onActFStatus }}" style="appearance:none;-webkit-appearance:none;border:1px solid rgb(232,215,170);border-radius:7px;background:#fff;font-family:'Work Sans',sans-serif;font-size:12px;font-weight:600;color:var(--ink-700);cursor:pointer;padding:6px 26px 6px 10px;margin:-4px 0;width:auto;min-width:max-content;background-image:url(&quot;data:image/svg+xml;utf8,&lt;svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23543a25'&gt;&lt;path d='M7 10l5 5 5-5z'/&gt;&lt;/svg&gt;&quot;);background-repeat:no-repeat;background-position:right 8px center"><option value="">Current status</option><option value="Completed">Completed</option><option value="Under process">Under process</option><option value="Yet to be initiated">Yet to be initiated</option></select></th><th style="min-width:280px">Action taken (max 200 words)</th><th>Attachment</th><th style="min-width:200px">Other remarks</th></tr></thead>
+          <tbody><sc-for list="{{ actRows }}" as="r" hint-placeholder-count="3">
+            <tr>
+              <td style="padding:12px;white-space:nowrap;color:var(--ink-900)">{{ r.fy }}</td><td style="padding:12px;white-space:nowrap;color:var(--ink-900)">{{ r.qq }}</td>
+              <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.type }}</div></td>
+              <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.status }}</div></td>
+              <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0;white-space:pre-wrap">{{ r.action }}</div></td>
+              <td><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-900)"><span class="material-icons" style="font-size:16px;color:var(--red-600)">picture_as_pdf</span>{{ r.attachLabel }}</span></td>
+              <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.remarks }}</div></td>
+                          </tr>
+          </sc-for></tbody>
+        </table></div>
+        <sc-if value="{{ noActs }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:36px 20px;text-align:center"><svg width="96" height="72" viewBox="0 0 96 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="14" y="14" width="68" height="48" rx="8" fill="rgb(253,240,205)"></rect><rect x="22" y="24" width="52" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="36" width="36" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="48" width="24" height="6" rx="3" fill="rgb(232,215,170)"></rect><circle cx="74" cy="54" r="12" fill="#fff" stroke="rgb(176,124,44)" stroke-width="2"></circle><path d="M70 50l8 8M78 50l-8 8" stroke="rgb(176,124,44)" stroke-width="2" stroke-linecap="round"></path></svg><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">No data available</div><div style="font-size:12.5px;color:var(--ink-500);max-width:360px">No activities match the selected year, quarter and status.</div></div></sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ tabPubs }}" hint-placeholder-val="{{ false }}">
+      <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:18px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px"><div><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">SIT Publications</div><div style="font-size:12.5px;color:var(--ink-500);margin-top:2px">Completed publications count towards the dashboard. PDF uploads only.</div></div><span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--ink-500);background:rgb(239,231,211);border-radius:999px;padding:4px 10px"><span class="material-icons" style="font-size:14px">visibility</span>View only</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:12px 14px;margin-bottom:12px;border:1px solid rgb(232,223,201);border-radius:12px;background:rgb(255,251,240)">
+          <label class="sit-cfl">Financial year<select class="sit-cf" value="{{ cfPub.fy }}" onChange="{{ cfPub.onFy }}"><sc-for list="{{ cfPub.fyOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select></label>
+          <label class="sit-cfl">Quarter<select class="sit-cf" value="{{ cfPub.q }}" onChange="{{ cfPub.onQ }}"><sc-for list="{{ cfPub.qOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select></label>
+          <sc-if value="{{ cfPub.active }}" hint-placeholder-val="{{ false }}"><button onClick="{{ cfPub.onClear }}" style="display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border:1px solid rgb(84,58,37);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" aria-hidden="true" style="font-size:16px">filter_alt_off</span>Clear filters</button></sc-if>
+          <div style="flex:1;min-width:220px;display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;color:var(--ink-500);text-align:right"><span class="material-icons" aria-hidden="true" style="font-size:15px">link</span><span>{{ cfPub.note }}</span></div>
+        </div>
+        <sc-if value="{{ hasPubs }}" hint-placeholder-val="{{ true }}"><div style="overflow-x:auto"><table class="sit-tbl">
+          <thead><tr><th>Year</th><th>Quarter</th><th style="min-width:240px">Name of publication / report</th><th>Current status</th><th>Upload (PDF)</th><th>Publish in public domain</th></tr></thead>
+          <tbody><sc-for list="{{ pubRows }}" as="r" hint-placeholder-count="2">
+            <tr>
+              <td style="padding:12px;white-space:nowrap;color:var(--ink-900)">{{ r.fy }}</td><td style="padding:12px;white-space:nowrap;color:var(--ink-900)">{{ r.qq }}</td><td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.name }}</div></td>
+              <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.status }}</div></td>
+              <td><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-900)"><span class="material-icons" style="font-size:16px;color:var(--red-600)">picture_as_pdf</span>{{ r.attachLabel }}</span></td>
+              <td><div style="padding:9px 0;color:var(--ink-900);font-size:12.5px;line-height:1.45;min-width:0">{{ r.publicDomain }}</div></td>
+                          </tr>
+          </sc-for></tbody>
+        </table></div></sc-if>
+        <sc-if value="{{ noPubs }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:36px 20px;text-align:center"><svg width="96" height="72" viewBox="0 0 96 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="14" y="14" width="68" height="48" rx="8" fill="rgb(253,240,205)"></rect><rect x="22" y="24" width="52" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="36" width="36" height="6" rx="3" fill="rgb(232,215,170)"></rect><rect x="22" y="48" width="24" height="6" rx="3" fill="rgb(232,215,170)"></rect><circle cx="74" cy="54" r="12" fill="#fff" stroke="rgb(176,124,44)" stroke-width="2"></circle><path d="M70 50l8 8M78 50l-8 8" stroke="rgb(176,124,44)" stroke-width="2" stroke-linecap="round"></path></svg><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">No data available</div><div style="font-size:12.5px;color:var(--ink-500);max-width:360px">{{ noPubsText }}</div></div></sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ tabNfs }}" hint-placeholder-val="{{ false }}">
+      <div style="background:linear-gradient(rgb(255,255,255),rgb(255,254,251)) padding-box,linear-gradient(135deg,rgb(244,180,0) 0%,rgb(232,223,201) 45%,rgb(176,124,44) 100%) border-box;border:1px solid transparent;border-radius:16px;padding:18px;box-shadow:rgba(46,36,22,0.07) 0 8px 24px;transition:box-shadow 180ms ease">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <div><div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900)">Status under NITI for States (NFS)</div><div style="font-size:12.5px;color:var(--ink-500);margin-top:2px">As reported in the latest Quarterly Report Back. Contributions (Policies + Best Practices) count towards the dashboard.</div></div>
+          <span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--ink-500);background:rgb(239,231,211);border-radius:999px;padding:4px 10px"><span class="material-icons" style="font-size:14px">visibility</span>View only</span>
+        </div>
+        <div class="sit-tbl" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;min-width:0">
+          <div style="border:1px solid rgb(232,223,201);border-radius:12px;padding:14px;background:#fff"><div style="font-size:12.5px;font-weight:600;color:var(--ink-700);margin-bottom:8px">Registered users on NFS portal</div><div style="font-family:Poppins,sans-serif;font-size:20px;font-weight:700;color:var(--ink-900)">{{ nfs.users }}</div></div>
+          <div style="border:1px solid rgb(232,223,201);border-radius:12px;padding:14px;background:#fff"><div style="font-size:12.5px;font-weight:600;color:var(--ink-700);margin-bottom:8px">Capacity building sessions</div><div style="font-family:Poppins,sans-serif;font-size:20px;font-weight:700;color:var(--ink-900)">{{ nfs.cb }}</div></div>
+          <div style="border:1px solid rgb(232,223,201);border-radius:12px;padding:14px;background:#fff"><div style="font-size:12.5px;font-weight:600;color:var(--ink-700);margin-bottom:8px">Policies contributed</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:11.5px;color:var(--ink-500)">Published<div style="font-family:Poppins,sans-serif;font-size:20px;font-weight:700;color:var(--ink-900)">{{ nfs.polPub }}</div></label><label style="font-size:11.5px;color:var(--ink-500)">Under review<div style="font-family:Poppins,sans-serif;font-size:20px;font-weight:700;color:var(--ink-900)">{{ nfs.polRev }}</div></label></div></div>
+          <div style="border:1px solid rgb(232,223,201);border-radius:12px;padding:14px;background:#fff"><div style="font-size:12.5px;font-weight:600;color:var(--ink-700);margin-bottom:8px">Best Practices contributed</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:11.5px;color:var(--ink-500)">Published<div style="font-family:Poppins,sans-serif;font-size:20px;font-weight:700;color:var(--ink-900)">{{ nfs.bpPub }}</div></label><label style="font-size:11.5px;color:var(--ink-500)">Under review<div style="font-family:Poppins,sans-serif;font-size:20px;font-weight:700;color:var(--ink-900)">{{ nfs.bpRev }}</div></label></div></div>
+        </div>
+        <div style="margin-top:14px;font-size:12.5px;color:var(--ink-500)">Total contributions: <strong style="color:var(--ink-900)">{{ kNfs }}</strong></div>
+      </div>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="sit-dim" style="position:fixed;inset:0;background:rgba(46,36,22,0.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px">
+      <div class="sit-pop" style="background:#fff;border-radius:16px;padding:24px;width:min(420px,100%);box-shadow:rgba(0,0,0,0.25) 0 20px 60px">
+        <div style="display:flex;align-items:center;gap:12px">{{ confirmIcon }}<div style="font-family:Poppins,sans-serif;font-size:16px;font-weight:600;color:var(--ink-900)">{{ confirmTitle }}</div></div>
+        <div style="font-size:13px;color:var(--ink-600);margin-top:12px;line-height:1.5">{{ confirmText }} {{ confirmNote }}</div>
+        <sc-if value="{{ confirmFinal }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgb(253,240,205);font-size:12.5px;color:rgb(84,58,37);line-height:1.5"><span class="material-icons" style="font-size:18px;color:rgb(176,124,44)">lock</span><span>Once submitted, this activity is locked. Any change afterwards needs permission from the NITI Super Admin.</span></div></sc-if>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><button onClick="{{ cancelConfirm }}" style="padding:9px 16px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;color:var(--ink-700);cursor:pointer">{{ confirmCancel }}</button><button onClick="{{ doConfirm }}" style="padding:9px 18px;border:none;border-radius:999px;background:rgb(84,58,37);color:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">{{ confirmCta }}</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ editReqOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="sit-dim" style="position:fixed;inset:0;background:rgba(46,36,22,0.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px">
+      <div class="sit-pop" style="background:#fff;border-radius:16px;padding:24px;width:min(440px,100%);box-shadow:rgba(0,0,0,0.25) 0 20px 60px">
+        <div style="display:flex;align-items:center;gap:12px"><span style="width:48px;height:48px;border-radius:50%;background:rgb(253,240,205);display:flex;align-items:center;justify-content:center;flex:0 0 48px"><span class="material-icons" style="font-size:26px;color:rgb(176,124,44)">lock_person</span></span><div style="font-family:Poppins,sans-serif;font-size:16px;font-weight:600;color:var(--ink-900)">Permission required to edit</div></div>
+        <div style="font-size:13px;color:var(--ink-600);margin-top:12px;line-height:1.5">{{ editReqText }}</div>
+        <div style="margin-top:14px"><label style="font-size:12.5px;color:var(--ink-700);font-weight:600">Reason for edit (optional)<textarea rows="2" value="{{ editReason }}" onChange="{{ onEditReason }}" placeholder="What needs to change and why" style="margin-top:5px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border-strong);border-radius:7px;font-family:'Work Sans',sans-serif;font-size:12.5px;color:var(--ink-900);resize:vertical"></textarea></label></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><button onClick="{{ closeEditReq }}" style="padding:9px 16px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;color:var(--ink-700);cursor:pointer">Cancel</button><button onClick="{{ sendEditReq }}" style="display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border:none;border-radius:999px;background:rgb(84,58,37);color:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:17px">send</span>Send request to edit</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ profileOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="sit-dim" style="position:fixed;inset:0;background:rgba(46,36,22,0.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px">
+      <div class="sit-pop" style="background:#fff;border-radius:16px;padding:24px;width:min(460px,100%);box-shadow:rgba(0,0,0,0.25) 0 20px 60px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:Poppins,sans-serif;font-size:16px;font-weight:600;color:var(--ink-900)">My profile</div><button onClick="{{ closeProfile }}" style="border:none;background:transparent;cursor:pointer;color:var(--ink-500)"><span class="material-icons">close</span></button></div>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:16px"><span style="width:52px;height:52px;border-radius:50%;background:var(--navy-800);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px">BG</span><div><div style="font-size:15px;font-weight:600;color:var(--ink-900)">Shri Babaji V. Gaonkar</div><div style="font-size:12.5px;color:var(--ink-500)">{{ sitShort }} · {{ stateName }}</div></div></div>
+        <div style="display:grid;grid-template-columns:120px 1fr;gap:10px 14px;margin-top:18px;font-size:13px">
+          <span style="color:var(--ink-500)">Designation</span><span style="color:var(--ink-900)">Statistical Officer, DPSE · SIT Nodal Officer</span>
+          <span style="color:var(--ink-500)">Email</span><span style="color:var(--ink-900)">Planning-dpse.goa@gov.in</span>
+          <span style="color:var(--ink-500)">Mobile</span><span style="color:var(--ink-900)">77986 87267</span>
+          <span style="color:var(--ink-500)">Role</span><span style="color:var(--ink-900)">SIT Admin (State scope)</span>
+          <span style="color:var(--ink-500)">Organisation</span><span style="color:var(--ink-900)">{{ sitName }}</span>
+          <span style="color:var(--ink-500)">LKI</span><span style="color:var(--ink-900)">{{ lkiName }}</span>
+          <span style="color:var(--ink-500)">Last login</span><span style="color:var(--ink-900)">Today, 09:42</span>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:20px"><button onClick="{{ closeProfile }}" style="padding:9px 18px;border:none;border-radius:999px;background:rgb(84,58,37);color:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Close</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ aboutOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="sit-dim" style="position:fixed;inset:0;background:rgba(46,36,22,0.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px">
+      <div class="sit-tbl sit-pop" style="background:#fff;border-radius:16px;padding:24px;width:min(620px,100%);box-shadow:rgba(0,0,0,0.25) 0 20px 60px;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:Poppins,sans-serif;font-size:16px;font-weight:600;color:var(--ink-900)">About SIT</div><button onClick="{{ closeAbout }}" style="border:none;background:transparent;cursor:pointer;color:var(--ink-500)"><span class="material-icons">close</span></button></div>
+        <div style="font-size:13px;color:var(--ink-600);margin-top:6px;line-height:1.5">This description goes live on the public SSM website after the NITI Super Admin approves it.</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 12px;border-radius:10px;background:{{ aboutBannerBg }};font-size:12.5px;color:var(--ink-900)"><span class="material-icons" style="font-size:18px;color:{{ aboutBadgeFg }}">{{ aboutIcon }}</span>{{ aboutBannerText }}</div>
+        <label style="display:block;margin-top:14px;font-size:12.5px;font-weight:600;color:var(--ink-700)">Description of {{ sitShort }}<textarea rows="7" data-table="about" data-field="draft" value="{{ aboutDraft }}" onChange="{{ onCell }}" disabled="{{ aboutLocked }}" placeholder="Mandate, year of establishment, governance, key focus areas (max 300 words)" style="margin-top:6px;resize:vertical"></textarea></label>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11.5px;color:var(--ink-500)"><span>{{ aboutWords }} / 300 words</span><sc-if value="{{ aboutHasLive }}" hint-placeholder-val="{{ false }}"><span>Live version last approved 12 Aug 2026</span></sc-if></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+          <button onClick="{{ closeAbout }}" style="padding:9px 16px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;color:var(--ink-700);cursor:pointer">Close</button>
+          <sc-if value="{{ aboutLocked }}" hint-placeholder-val="{{ false }}"><button onClick="{{ withdrawAbout }}" style="padding:9px 16px;border:1px solid rgb(84,58,37);border-radius:999px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;color:rgb(84,58,37);cursor:pointer">Withdraw and edit</button></sc-if>
+          <sc-if value="{{ aboutEditable }}" hint-placeholder-val="{{ true }}"><button data-table="about" onClick="{{ onTick }}" style="padding:9px 18px;border:none;border-radius:999px;background:rgb(84,58,37);color:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px"><span class="material-icons" style="font-size:17px">send</span>Send for approval</button></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ uploadOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="sit-dim" style="position:fixed;inset:0;background:rgba(46,36,22,0.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px">
+      <div class="sit-pop" style="background:#fff;border-radius:16px;padding:24px;width:min(480px,100%);box-shadow:rgba(0,0,0,0.25) 0 20px 60px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:Poppins,sans-serif;font-size:16px;font-weight:600;color:var(--ink-900)">{{ uploadTitleHead }}</div><button onClick="{{ closeUpload }}" style="border:none;background:transparent;cursor:pointer;color:var(--ink-500)"><span class="material-icons">close</span></button></div>
+        <div style="font-size:13px;color:var(--ink-600);margin:6px 0 14px">{{ uploadSub }}</div>
+        <sc-if value="{{ uploadIsOther }}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px"><label style="display:flex;flex-direction:column;font-size:12.5px;color:var(--ink-700);font-weight:600">Category<select value="{{ uploadCat }}" onChange="{{ onUploadCat }}" style="width:100%;box-sizing:border-box;margin-top:5px;padding:9px 10px;border:1px solid var(--border-strong);border-radius:8px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;color:var(--ink-900);cursor:pointer"><option value="Others">Others</option><option value="Sanction Order">Sanction Order</option><option value="Utilisation Certificate">Utilisation Certificate</option><option value="MoU">MoU</option><option value="Report">Report</option></select></label><label style="display:flex;flex-direction:column;font-size:12.5px;color:var(--ink-700);font-weight:600">Description / Title<input value="{{ uploadTitle }}" onChange="{{ onUploadTitle }}" placeholder="Title of the document" style="width:100%;box-sizing:border-box;margin-top:5px;padding:9px 10px;border:1px solid var(--border-strong);border-radius:8px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;color:var(--ink-900)"></label></div></sc-if>
+        <label style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px;padding:22px;border:1px dashed var(--border-strong);border-radius:12px;cursor:pointer;color:var(--ink-700);font-size:13px"><span class="material-icons" style="font-size:28px;color:rgb(176,124,44)">cloud_upload</span>{{ uploadLabel }}<input type="file" accept=".pdf" onChange="{{ onUploadFile }}" style="display:none"></label>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px"><button onClick="{{ closeUpload }}" style="padding:9px 16px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;color:var(--ink-700);cursor:pointer">Cancel</button><button onClick="{{ submitUpload }}" style="padding:9px 18px;border:none;border-radius:999px;background:rgb(84,58,37);color:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Submit</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ reportOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="sit-sheet" style="position:fixed;inset:0;background:rgb(249,246,239);z-index:60;display:flex;flex-direction:column;font-family:'Work Sans',sans-serif">
+      <div style="flex:none;background:rgb(255,253,249);border-bottom:1px solid var(--border);padding:12px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;z-index:2">
+        <div><div style="font-family:Poppins,sans-serif;font-size:18px;font-weight:700;color:var(--navy-800)">Quarterly Report Back · {{ sitShort }}</div><div style="font-size:12.5px;color:var(--ink-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Annexure H · {{ reportPeriod }} · {{ repStamp }}</div></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:{{ repStBg }};color:{{ repStFg }}"><span class="material-icons" style="font-size:14px">{{ repStIcon }}</span>{{ repStLabel }}</span>
+          <sc-if value="{{ repSubmitted }}" hint-placeholder-val="{{ false }}"><button onClick="{{ downloadPdf }}" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid rgb(84,58,37);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:17px">picture_as_pdf</span>Download PDF</button>
+          <label style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid rgb(84,58,37);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:17px">upload_file</span>{{ repSignedLabel }}<input type="file" accept=".pdf" onChange="{{ uploadSigned }}" style="display:none"></label></sc-if>
+          <button onClick="{{ closeReport }}" style="width:38px;height:38px;border:1px solid var(--border);border-radius:50%;background:#fff;cursor:pointer;color:var(--ink-700);display:flex;align-items:center;justify-content:center"><span class="material-icons">close</span></button>
+        </div>
+      </div>
+      <div style="flex:1;min-height:0;overflow-y:auto">
+      <div class="sit-tbl" style="max-width:1180px;margin:0 auto;padding:24px 28px 32px;display:flex;flex-direction:column;gap:16px;min-width:0;box-sizing:border-box">
+        <div style="display:flex;align-items:center;gap:0;padding:4px 0 2px">
+          <sc-for list="{{ repSteps }}" as="st" hint-placeholder-count="4">
+            <button onClick="{{ st.go }}" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;border:none;background:transparent;cursor:pointer;padding:6px 8px;font-family:'Work Sans',sans-serif;text-align:left">
+              <span style="width:30px;height:30px;border-radius:50%;flex:0 0 30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:{{ st.bg }};color:{{ st.fg }};border:2px solid {{ st.bd }};transition:background 200ms ease,color 200ms ease"><sc-if value="{{ st.done }}" hint-placeholder-val="{{ false }}"><span class="material-icons" style="font-size:17px">check</span></sc-if><sc-if value="{{ st.notDone }}" hint-placeholder-val="{{ true }}">{{ st.n }}</sc-if></span>
+              <span style="min-width:0;flex:1"><span style="display:block;font-size:11px;color:var(--ink-500)">Step {{ st.n }}</span><span style="display:block;font-size:13px;font-weight:600;color:{{ st.lc }};line-height:1.25">{{ st.label }}</span></span>
+              <span style="width:40px;flex:0 0 40px;height:2px;background:{{ st.line }};margin:0 6px"></span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ repLockedBanner }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;background:{{ repBannerBg }};font-size:12.5px;color:var(--ink-900);line-height:1.5"><span class="material-icons" style="font-size:20px;color:{{ repBannerIc }}">{{ repBannerIcon }}</span><span style="flex:1">{{ repBannerText }}</span><sc-if value="{{ repCanRequest }}" hint-placeholder-val="{{ false }}"><button onClick="{{ reqReportEdit }}" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid rgb(84,58,37);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:17px">lock_open</span>Request edit</button></sc-if></div></sc-if>
+
+        <sc-if value="{{ step1 }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:16px">
+        <div style="background:#fff;border:1px solid rgb(232,223,201);border-radius:16px;padding:20px">
+          <div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900);padding-bottom:10px;border-bottom:1px solid var(--border-soft);margin-bottom:14px">Table 1 · General details of SIT</div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px">
+            <label style="font-size:12.5px;color:var(--ink-700);font-weight:600">Date<input type="date" data-sec="g" data-field="date" value="{{ rep.date }}" onChange="{{ onRep }}" style="margin-top:5px"></label>
+            <label style="font-size:12.5px;color:var(--ink-700);font-weight:600">Quarter<select data-sec="g" data-field="quarter" value="{{ rep.quarter }}" onChange="{{ onRep }}" style="margin-top:5px"><option value="Q1">Q1 (Apr–Jun)</option><option value="Q2">Q2 (Jul–Sep)</option><option value="Q3">Q3 (Oct–Dec)</option><option value="Q4">Q4 (Jan–Mar)</option></select></label>
+            <label style="font-size:12.5px;color:var(--ink-700);font-weight:600">Financial year<select data-sec="g" data-field="fy" value="{{ rep.fy }}" onChange="{{ onRep }}" style="margin-top:5px"><sc-for list="{{ repFys }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}">{{ o.v }}</option></sc-for></select></label>
+            <label style="font-size:12.5px;color:var(--ink-700);font-weight:600">Name of the State<input data-sec="g" data-field="state" value="{{ rep.state }}" onChange="{{ onRep }}" style="margin-top:5px"></label>
+            <label style="font-size:12.5px;color:var(--ink-700);font-weight:600;grid-column:span 2">Name of the State Institution for Transformation (SIT) / Nodal Department<input data-sec="g" data-field="sit" value="{{ rep.sit }}" onChange="{{ onRep }}" style="margin-top:5px"></label>
+            <label style="font-size:12.5px;color:var(--ink-700);font-weight:600">Date of formation / notification<input type="date" data-sec="g" data-field="formed" value="{{ rep.formed }}" onChange="{{ onRep }}" style="margin-top:5px"></label>
+            <label style="font-size:12.5px;color:var(--ink-700);font-weight:600">URL of website (if available)<input data-sec="g" data-field="url" value="{{ rep.url }}" onChange="{{ onRep }}" placeholder="Not available" style="margin-top:5px"></label>
+          </div>
+          <div style="font-size:12.5px;font-weight:600;color:var(--ink-700);margin-bottom:8px">Required attachments <span style="font-weight:400;color:var(--ink-500)">· to be uploaded once</span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+          <sc-for list="{{ oneTime }}" as="o" hint-placeholder-count="2"><div style="flex:1;min-width:260px;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border-soft);border-radius:12px;background:rgb(255,253,249)"><span class="material-icons" style="font-size:22px;color:{{ o.ic }}">{{ o.icon }}</span><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--ink-900)">{{ o.name }}</div><div style="font-size:11.5px;color:var(--ink-500);margin-top:1px">One-time · PDF · {{ o.sub }}</div></div><sc-if value="{{ o.pending }}" hint-placeholder-val="{{ true }}"><button data-doc="{{ o.key }}" onClick="{{ openUpload }}" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid rgb(84,58,37);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:17px">upload_file</span>Upload PDF</button></sc-if><sc-if value="{{ o.uploaded }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--green-600);background:var(--green-100);border-radius:999px;padding:4px 10px"><span class="material-icons" style="font-size:14px">check_circle</span>Uploaded</span></sc-if></div></sc-for>
+        </div>
+          <div style="font-size:12.5px;font-weight:600;color:var(--ink-700);margin-bottom:4px">Officials of SIT</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:-8px 0 12px"><div style="font-size:12px;color:var(--ink-500)">Pre-filled from the SIT team structure. You can edit these details; changes are sent to NITI Aayog for approval with this report.</div><sc-if value="{{ hasPrev }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgb(239,231,211);color:rgb(84,58,37)"><span class="material-icons" style="font-size:13px">history</span>Pre-filled from {{ prevQuarter }}</span></sc-if></div>
+          <div style="overflow-x:auto"><table class="sit-tbl" style="min-width:720px">
+            <thead><tr><th style="width:52px">Sr. No.</th><th style="min-width:220px">Official</th><th>Name</th><th>Email</th><th style="width:140px">Mobile no.</th><th style="width:36px"></th></tr></thead>
+            <tbody><sc-for list="{{ repOfficials }}" as="r" hint-placeholder-count="5">
+              <tr><td style="padding-top:14px">{{ r.sr }}</td><td><input data-sec="officials" data-idx="{{ r.idx }}" data-field="role" value="{{ r.role }}" onChange="{{ onRep }}"></td><td><input data-sec="officials" data-idx="{{ r.idx }}" data-field="name" value="{{ r.name }}" onChange="{{ onRep }}"></td><td><input type="email" data-sec="officials" data-idx="{{ r.idx }}" data-field="email" value="{{ r.email }}" onChange="{{ onRep }}"></td><td><input inputMode="numeric" data-sec="officials" data-idx="{{ r.idx }}" data-field="mobile" value="{{ r.mobile }}" onChange="{{ onRep }}"></td><td><button data-sec="officials" data-idx="{{ r.idx }}" onClick="{{ delRep }}" title="Remove row" style="width:28px;height:28px;border:none;background:transparent;color:var(--ink-500);cursor:pointer;display:flex;align-items:center;justify-content:center"><span class="material-icons" style="font-size:18px">close</span></button></td></tr>
+            </sc-for></tbody>
+          </table></div>
+          <button data-sec="officials" onClick="{{ addRep }}" style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px dashed var(--border-strong);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:16px">add</span>Add row</button>
+          <div style="font-size:12.5px;font-weight:600;color:var(--ink-700);margin:20px 0 8px">Nodal point of contact from SIT and LKI</div>
+          <div style="overflow-x:auto"><table class="sit-tbl" style="min-width:720px">
+            <thead><tr><th style="width:80px"></th><th>Name</th><th>Designation</th><th>Email</th><th style="width:140px">Mobile no.</th></tr></thead>
+            <tbody><sc-for list="{{ repNodal }}" as="r" hint-placeholder-count="2">
+              <tr><td style="font-weight:600;color:var(--ink-900);padding:12px">{{ r.who }}</td><td style="padding:12px;color:var(--ink-900)">{{ r.nameT }}</td><td style="padding:12px">{{ r.designationT }}</td><td style="padding:12px">{{ r.emailT }}</td><td style="padding:12px">{{ r.mobileT }}</td></tr>
+            </sc-for></tbody>
+          </table></div>
+        </div>
+
+        <div style="background:#fff;border:1px solid rgb(232,223,201);border-radius:16px;padding:20px">
+          <div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900);padding-bottom:10px;border-bottom:1px solid var(--border-soft);margin-bottom:14px">Table 2 · Status of SIT activities</div><div style="font-family:Poppins,sans-serif;font-size:13.5px;font-weight:600;color:var(--ink-700);margin:-6px 0 10px">2 (A) · Status on engagement of professionals under Programme Implementation Unit (PIU)</div>
+          <div style="font-size:12px;color:var(--ink-500);margin:-8px 0 12px"><sc-if value="{{ hasPrev }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgb(239,231,211);color:rgb(84,58,37);margin-right:8px;vertical-align:middle"><span class="material-icons" style="font-size:13px">history</span>Pre-filled from {{ prevQuarter }}</span></sc-if>Prefilled from Team structure. In case of any resignation or termination of tenure, indicate the engagement duration with the SIT under remarks.</div>
+          <div style="overflow-x:auto"><table class="sit-tbl" style="min-width:1100px">
+            <thead><tr><th style="width:52px">Sr. No.</th><th style="white-space:normal;min-width:200px">Name of position &amp; sector (priority sectors as per approved action plan)</th><th style="min-width:150px">Status of engagement</th><th style="min-width:150px">Name of professional</th><th style="width:150px">Date of joining</th><th>Email</th><th style="width:130px">Mobile no.</th><th style="min-width:150px">Other remarks</th><th style="width:36px"></th></tr></thead>
+            <tbody><sc-for list="{{ repPiu }}" as="r" hint-placeholder-count="3">
+              <tr><td style="padding-top:14px">{{ r.sr }}</td><td><input data-sec="piu" data-idx="{{ r.idx }}" data-field="position" value="{{ r.position }}" onChange="{{ onRep }}"></td>
+                <td><select data-sec="piu" data-idx="{{ r.idx }}" data-field="status" value="{{ r.status }}" onChange="{{ onRep }}"><option value="">Select</option><option value="Joined">Joined</option><option value="Yet to join">Yet to join</option><option value="Under process">Under process</option><option value="Vacant">Vacant</option><option value="Resigned / tenure ended">Resigned / tenure ended</option></select></td>
+                <td><input data-sec="piu" data-idx="{{ r.idx }}" data-field="name" value="{{ r.name }}" onChange="{{ onRep }}"></td><td><input data-sec="piu" data-idx="{{ r.idx }}" data-field="doj" value="{{ r.doj }}" onChange="{{ onRep }}" type="date"></td><td><input data-sec="piu" data-idx="{{ r.idx }}" data-field="email" value="{{ r.email }}" onChange="{{ onRep }}" type="email"></td><td><input data-sec="piu" data-idx="{{ r.idx }}" data-field="mobile" value="{{ r.mobile }}" onChange="{{ onRep }}" inputMode="numeric"></td><td><input data-sec="piu" data-idx="{{ r.idx }}" data-field="remarks" value="{{ r.remarks }}" onChange="{{ onRep }}"></td><td><button data-sec="piu" data-idx="{{ r.idx }}" onClick="{{ delRep }}" title="Remove row" style="width:28px;height:28px;border:none;background:transparent;color:var(--ink-500);cursor:pointer;display:flex;align-items:center;justify-content:center"><span class="material-icons" style="font-size:18px">close</span></button></td></tr>
+            </sc-for></tbody>
+          </table></div>
+          <button data-sec="piu" onClick="{{ addRep }}" style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px dashed var(--border-strong);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:16px">add</span>Add row</button>
+        </div>
+
+        </div></sc-if>
+
+        <sc-if value="{{ step2 }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:16px">
+        <div style="background:#fff;border:1px solid rgb(232,223,201);border-radius:16px;padding:20px">
+          <div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900);padding-bottom:10px;border-bottom:1px solid var(--border-soft);margin-bottom:14px">Table 2 · Status of SIT activities <span style="font-weight:500;color:var(--ink-500)">(continued)</span></div><div style="font-family:Poppins,sans-serif;font-size:13.5px;font-weight:600;color:var(--ink-700);margin:-6px 0 10px">2 (B) · Funds allocation and utilization</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:-8px 0 12px"><div style="font-size:12px;color:var(--ink-500)">Amounts in ₹, cumulative for FY {{ rep.fy }} to date. Enter funds disbursed and funds utilised so far; quarter-wise breakdown is derived at the backend.</div><div style="display:flex;gap:12px;font-size:11.5px;font-weight:600;white-space:nowrap"><span style="display:inline-flex;align-items:center;gap:5px;color:rgb(30,80,160)"><span style="width:12px;height:12px;border-radius:3px;background:rgb(214,228,250)"></span>Funds disbursed</span><span style="display:inline-flex;align-items:center;gap:5px;color:rgb(26,110,60)"><span style="width:12px;height:12px;border-radius:3px;background:rgb(206,236,216)"></span>Funds utilised</span></div></div>
+          <div style="overflow-x:auto"><table class="sit-tbl" style="min-width:820px">
+            <thead>
+              <tr><th style="width:52px">Sr. No.</th><th style="min-width:260px">Components</th><th style="min-width:170px;background:rgb(214,228,250);color:rgb(30,80,160)">Funds disbursed · FY {{ rep.fy }}</th><th style="min-width:170px;background:rgb(206,236,216);color:rgb(26,110,60)">Funds utilised · FY {{ rep.fy }}</th><th style="min-width:130px">Balance</th><th style="min-width:180px">Remarks</th></tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ repFunds }}" as="r" hint-placeholder-count="4">
+                <tr><td style="padding-top:14px">{{ r.sr }}</td><td style="font-weight:500;color:var(--ink-900);padding-top:14px">{{ r.name }}</td>
+                  <td style="background:rgb(232,240,252)"><div style="padding:9px 10px;font-weight:600;color:rgb(30,80,160);white-space:nowrap">{{ r.d0T }}</div><div style="font-size:10.5px;color:var(--ink-500)">Pre-filled by NITI Aayog</div></td>
+                  <td style="background:rgb(230,245,234)"><input inputMode="numeric" data-sec="funds" data-idx="{{ r.idx }}" data-field="u0" value="{{ r.u0 }}" onChange="{{ onRep }}" placeholder="0" style="border-color:rgb(160,214,180);background:#fff"></td>
+                  <td style="font-weight:600;white-space:nowrap;padding-top:14px;color:{{ r.balColor }}">{{ r.bal }}</td>
+                  <td><input data-sec="funds" data-idx="{{ r.idx }}" data-field="remarks" value="{{ r.remarks }}" onChange="{{ onRep }}"></td></tr>
+              </sc-for>
+              <tr style="background:rgb(253,240,205)"><td></td><td style="font-weight:600;color:var(--ink-900)">Total</td><td style="font-weight:700;white-space:nowrap;color:rgb(30,80,160);background:rgb(214,228,250)">{{ repFundTot.d }}</td><td style="font-weight:700;white-space:nowrap;color:rgb(26,110,60);background:rgb(206,236,216)">{{ repFundTot.u }}</td><td style="font-weight:700;color:var(--ink-900);white-space:nowrap">{{ repFundTot.bal }}</td><td></td></tr>
+            </tbody>
+          </table></div>
+          <div style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgb(250,247,240);font-size:12.5px;color:var(--ink-700);line-height:1.5"><span class="material-icons" style="font-size:18px;color:rgb(176,124,44)">info</span><span>The amount reported under fund utilisation must reflect the cumulative expenditure incurred from the beginning of the financial year up to the end of the respective quarter for which data is being filled.</span></div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:{{ ucBoxBg }};border:1px solid {{ ucBoxBd }}">
+            <span class="material-icons" style="font-size:22px;color:{{ ucBoxIc }}">{{ ucBoxIcon }}</span>
+            <div style="flex:1;min-width:220px"><div style="font-size:13px;font-weight:600;color:var(--ink-900)">Utilization Certificate (GFR 12-C)</div><div style="font-size:12px;color:var(--ink-500);margin-top:1px">{{ ucStatusText }}</div></div>
+            <sc-if value="{{ ucIsQ4 }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ ucNotEnabled }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgb(239,231,211);color:var(--ink-500)"><span class="material-icons" style="font-size:14px">lock</span>Awaiting Super Admin</span><button onClick="{{ enableUc }}" title="Demo: simulate Super Admin enabling" style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px dashed rgb(30,80,160);border-radius:999px;background:#fff;color:rgb(30,80,160);font-family:'Work Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:15px">admin_panel_settings</span>Super Admin: enable</button></sc-if><sc-if value="{{ ucEnabled }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgb(30,80,160);color:#fff"><span class="material-icons" style="font-size:14px">toggle_on</span>Enabled by Super Admin</span><button onClick="{{ openUc }}" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:none;border-radius:999px;background:rgb(30,80,160);color:#fff;font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:17px">verified</span>Prepare UC</button></sc-if></sc-if>
+            <sc-if value="{{ ucNotQ4 }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgb(239,231,211);color:var(--ink-500)"><span class="material-icons" style="font-size:14px">lock</span>Available in Q4</span></sc-if>
+          </div>
+        </div>
+
+        </div></sc-if>
+
+        <sc-if value="{{ step3 }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:16px">
+        <div style="background:#fff;border:1px solid rgb(232,223,201);border-radius:16px;padding:20px">
+          <div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900);padding-bottom:10px;border-bottom:1px solid var(--border-soft);margin-bottom:14px">Table 2 · Status of SIT activities <span style="font-weight:500;color:var(--ink-500)">(continued)</span></div><div style="font-family:Poppins,sans-serif;font-size:13.5px;font-weight:600;color:var(--ink-700);margin:-6px 0 10px">2 (C) · Status under studies / projects / workshops / conferences component</div>
+          <div style="font-size:12px;color:var(--ink-500);margin:-8px 0 12px"><sc-if value="{{ hasPrev }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgb(239,231,211);color:rgb(84,58,37);margin-right:8px;vertical-align:middle"><span class="material-icons" style="font-size:13px">history</span>Pre-filled from {{ prevQuarter }}</span></sc-if>Attach interim or final reports per row. Items marked Completed are frozen with their completion quarter.</div>
+          <div style="overflow-x:auto"><table class="sit-tbl" style="min-width:900px">
+            <thead><tr><th style="width:52px">Sr. No.</th><th style="min-width:220px">Projects / activities as per the action plan approved</th><th style="width:180px">Current status</th><th style="min-width:260px">Action taken</th><th style="min-width:150px">Attachment</th><th style="min-width:160px">Other remarks</th><th style="width:36px"></th></tr></thead>
+            <tbody><sc-for list="{{ repActs }}" as="r" hint-placeholder-count="3">
+              <tr style="background:{{ r.bg }}"><td style="padding-top:14px">{{ r.sr }}</td><td><input data-sec="acts" data-idx="{{ r.idx }}" data-field="name" value="{{ r.name }}" onChange="{{ onRep }}" disabled="{{ r.done }}"><sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><div style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--green-600);margin-top:4px"><span class="material-icons" style="font-size:13px">lock</span>Completed in {{ r.doneIn }}</div></sc-if></td><td><select data-sec="acts" data-idx="{{ r.idx }}" data-field="status" value="{{ r.status }}" onChange="{{ onRep }}" disabled="{{ r.done }}"><option value="">Select</option><option value="Completed">Completed</option><option value="Under way">Under way</option><option value="Yet to be initiated">Yet to be initiated</option></select></td><td><textarea rows="2" data-sec="acts" data-idx="{{ r.idx }}" data-field="action" value="{{ r.action }}" onChange="{{ onRep }}" disabled="{{ r.done }}" style="resize:vertical"></textarea></td><td><label style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px dashed var(--border-strong);border-radius:7px;cursor:pointer;font-size:12px;color:var(--ink-700);white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis"><span class="material-icons" style="font-size:16px">attach_file</span>{{ r.fileT }}<input type="file" accept=".pdf" data-sec="acts" data-idx="{{ r.idx }}" data-field="file" onChange="{{ onRep }}" style="display:none"></label></td><td><input data-sec="acts" data-idx="{{ r.idx }}" data-field="remarks" value="{{ r.remarks }}" onChange="{{ onRep }}"></td><td><sc-if value="{{ r.notDone }}" hint-placeholder-val="{{ true }}"><button data-sec="acts" data-idx="{{ r.idx }}" onClick="{{ delRep }}" title="Remove row" style="width:28px;height:28px;border:none;background:transparent;color:var(--ink-500);cursor:pointer;display:flex;align-items:center;justify-content:center"><span class="material-icons" style="font-size:18px">close</span></button></sc-if></td></tr>
+            </sc-for></tbody>
+          </table></div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button data-sec="acts" onClick="{{ addRep }}" style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px dashed var(--border-strong);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:16px">add</span>Add row</button></div>
+        </div>
+
+        <div style="background:#fff;border:1px solid rgb(232,223,201);border-radius:16px;padding:20px">
+          <div style="font-family:Poppins,sans-serif;font-size:13.5px;font-weight:600;color:var(--ink-700);padding-bottom:10px;border-bottom:1px solid var(--border-soft);margin-bottom:14px">2 (D) · Publications made by SIT</div>
+          <div style="font-size:12px;color:var(--ink-500);margin:-8px 0 12px"><sc-if value="{{ hasPrev }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgb(239,231,211);color:rgb(84,58,37);margin-right:8px;vertical-align:middle"><span class="material-icons" style="font-size:13px">history</span>Pre-filled from {{ prevQuarter }}</span></sc-if>Publications are to be shared with the SSM team in both soft and hard copy. Completed items are frozen.</div>
+          <div style="overflow-x:auto"><table class="sit-tbl" style="min-width:900px">
+            <thead><tr><th style="width:52px">Sr. No.</th><th style="min-width:240px">Publications / reports proposed for the year</th><th style="width:180px">Current status</th><th style="width:200px">Shared with NITI Aayog</th><th style="min-width:150px">Attachment</th><th style="min-width:180px">Other remarks</th><th style="width:36px"></th></tr></thead>
+            <tbody><sc-for list="{{ repPubs }}" as="r" hint-placeholder-count="2">
+              <tr style="background:{{ r.bg }}"><td style="padding-top:14px">{{ r.sr }}</td><td><input data-sec="pubs" data-idx="{{ r.idx }}" data-field="name" value="{{ r.name }}" onChange="{{ onRep }}" disabled="{{ r.done }}"><sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><div style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--green-600);margin-top:4px"><span class="material-icons" style="font-size:13px">lock</span>Completed in {{ r.doneIn }}</div></sc-if></td><td><select data-sec="pubs" data-idx="{{ r.idx }}" data-field="status" value="{{ r.status }}" onChange="{{ onRep }}" disabled="{{ r.done }}"><option value="">Select</option><option value="Completed">Completed</option><option value="Under way">Under way</option><option value="Yet to be initiated">Yet to be initiated</option></select></td><td><select data-sec="pubs" data-idx="{{ r.idx }}" data-field="shared" value="{{ r.shared }}" onChange="{{ onRep }}"><option value="">Select</option><option value="Yes – soft and hard copy">Yes – soft and hard copy</option><option value="Soft copy only">Soft copy only</option><option value="Hard copy only">Hard copy only</option><option value="Not yet shared">Not yet shared</option></select></td><td><label style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px dashed var(--border-strong);border-radius:7px;cursor:pointer;font-size:12px;color:var(--ink-700);white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis"><span class="material-icons" style="font-size:16px">attach_file</span>{{ r.fileT }}<input type="file" accept=".pdf" data-sec="pubs" data-idx="{{ r.idx }}" data-field="file" onChange="{{ onRep }}" style="display:none"></label></td><td><input data-sec="pubs" data-idx="{{ r.idx }}" data-field="remarks" value="{{ r.remarks }}" onChange="{{ onRep }}"></td><td><sc-if value="{{ r.notDone }}" hint-placeholder-val="{{ true }}"><button data-sec="pubs" data-idx="{{ r.idx }}" onClick="{{ delRep }}" title="Remove row" style="width:28px;height:28px;border:none;background:transparent;color:var(--ink-500);cursor:pointer;display:flex;align-items:center;justify-content:center"><span class="material-icons" style="font-size:18px">close</span></button></sc-if></td></tr>
+            </sc-for></tbody>
+          </table></div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button data-sec="pubs" onClick="{{ addRep }}" style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px dashed var(--border-strong);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:16px">add</span>Add row</button></div>
+        </div>
+
+        </div></sc-if>
+
+        <sc-if value="{{ step4 }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:16px">
+        <div style="background:#fff;border:1px solid rgb(232,223,201);border-radius:16px;padding:20px">
+          <div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900);padding-bottom:10px;border-bottom:1px solid var(--border-soft);margin-bottom:14px">Table 2 · Status of SIT activities <span style="font-weight:500;color:var(--ink-500)">(continued)</span></div><div style="font-family:Poppins,sans-serif;font-size:13.5px;font-weight:600;color:var(--ink-700);margin:-6px 0 10px">2 (E) · Status under NFS</div>
+          <div style="overflow-x:auto"><table class="sit-tbl" style="min-width:640px">
+            <thead><tr><th style="width:52px">Sr. No.</th><th style="min-width:300px">Particular</th><th style="min-width:220px">Status</th></tr></thead>
+            <tbody>
+              <tr><td style="padding-top:14px">1</td><td style="padding-top:14px;color:var(--ink-900)">Name &amp; contact details of NFS Nodal Officer</td><td style="padding-top:14px;color:var(--ink-900)">{{ nfsNodalT }}<sc-if value="{{ hasPrev }}" hint-placeholder-val="{{ false }}"><div style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:rgb(84,58,37);margin-left:8px;vertical-align:middle"><span class="material-icons" style="font-size:13px">history</span>Pre-filled</div></sc-if></td></tr>
+              <tr><td style="padding-top:14px">2</td><td style="padding-top:14px;color:var(--ink-900)">Total number of active registered users from the State/UT on the NFS platform (as per dashboard)</td><td style="padding-top:14px;color:var(--ink-900);font-weight:600">{{ rep.nfsActive }}<sc-if value="{{ hasPrev }}" hint-placeholder-val="{{ false }}"><div style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:rgb(84,58,37);margin-left:8px;vertical-align:middle"><span class="material-icons" style="font-size:13px">history</span>Pre-filled · as per NFS dashboard</div></sc-if></td></tr>
+              <tr><td style="padding-top:14px">3</td><td style="padding-top:14px;color:var(--ink-900)">Total number of new users to be added<div style="font-size:12px;color:var(--ink-500);font-weight:400">Download the template, fill user details and upload</div></td><td><input inputMode="numeric" data-sec="g" data-field="nfsNew" value="{{ rep.nfsNew }}" onChange="{{ onRep }}" placeholder="0"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button data-tpl="nfsNew" onClick="{{ dlTpl }}" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:15px">download</span>User details template</button><label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px dashed var(--border-strong);border-radius:999px;background:#fff;color:var(--ink-700);font-family:'Work Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;max-width:200px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"><span class="material-icons" style="font-size:15px">upload_file</span>{{ rep.nfsNewFileT }}<input type="file" accept=".xlsx,.xls,.csv" data-sec="g" data-field="nfsNewFile" onChange="{{ onRep }}" style="display:none"></label></div></td></tr>
+              <tr><td style="padding-top:14px">4</td><td style="padding-top:14px;color:var(--ink-900)">No. of Best Practices</td><td style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:11.5px;color:var(--ink-500)">Uploaded / submitted<input inputMode="numeric" data-sec="g" data-field="bpUp" value="{{ rep.bpUp }}" onChange="{{ onRep }}" placeholder="0" style="margin-top:3px"></label><label style="font-size:11.5px;color:var(--ink-500)">Under review<input inputMode="numeric" data-sec="g" data-field="bpRev" value="{{ rep.bpRev }}" onChange="{{ onRep }}" placeholder="0" style="margin-top:3px"></label><div style="grid-column:span 2"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button data-tpl="bp" onClick="{{ dlTpl }}" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:15px">download</span>Best practices template</button><label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px dashed var(--border-strong);border-radius:999px;background:#fff;color:var(--ink-700);font-family:'Work Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;max-width:200px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"><span class="material-icons" style="font-size:15px">upload_file</span>{{ rep.bpFileT }}<input type="file" accept=".xlsx,.xls,.csv" data-sec="g" data-field="bpFile" onChange="{{ onRep }}" style="display:none"></label></div></div></td></tr>
+              <tr><td style="padding-top:14px">5</td><td style="padding-top:14px;color:var(--ink-900)">No. of Policies posted</td><td><input inputMode="numeric" data-sec="g" data-field="pol" value="{{ rep.pol }}" onChange="{{ onRep }}" placeholder="0"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button data-tpl="pol" onClick="{{ dlTpl }}" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:15px">download</span>Policies template</button><label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px dashed var(--border-strong);border-radius:999px;background:#fff;color:var(--ink-700);font-family:'Work Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;max-width:200px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"><span class="material-icons" style="font-size:15px">upload_file</span>{{ rep.polFileT }}<input type="file" accept=".xlsx,.xls,.csv" data-sec="g" data-field="polFile" onChange="{{ onRep }}" style="display:none"></label></div></td></tr>
+              <tr><td style="padding-top:14px">6</td><td style="padding-top:14px;color:var(--ink-900)">No. of capacity buildings conducted on sensitization of NITI TARA &amp; NITI for States platform</td><td><input inputMode="numeric" data-sec="g" data-field="cb" value="{{ rep.cb }}" onChange="{{ onRep }}" placeholder="0"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button data-tpl="cb" onClick="{{ dlTpl }}" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:15px">download</span>Capacity building template</button><label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px dashed var(--border-strong);border-radius:999px;background:#fff;color:var(--ink-700);font-family:'Work Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;max-width:200px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"><span class="material-icons" style="font-size:15px">upload_file</span>{{ rep.cbFileT }}<input type="file" accept=".xlsx,.xls,.csv" data-sec="g" data-field="cbFile" onChange="{{ onRep }}" style="display:none"></label></div></td></tr>
+            </tbody>
+          </table></div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:rgb(250,247,240);border:1px solid var(--border-soft)">
+            <span class="material-icons" style="font-size:22px;color:rgb(84,58,37)">hub</span>
+            <div style="flex:1;min-width:220px"><div style="font-size:13px;font-weight:600;color:var(--ink-900)">NITI for States (NFS) platform <span style="font-size:11px;font-weight:600;color:var(--ink-500);margin-left:4px">Optional</span></div><div style="font-size:12px;color:var(--ink-500);margin-top:1px">Log in to NFS to verify user counts, best practices and policies before reporting.</div></div>
+            <a href="https://nitiforstates.gov.in" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid rgb(84,58,37);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:none"><span class="material-icons" style="font-size:17px">login</span>Login to NFS</a>
+          </div>
+          <div style="font-size:12.5px;font-weight:600;color:var(--ink-700);margin:20px 0 8px">Details of capacity building sessions</div>
+          <div style="overflow-x:auto"><table class="sit-tbl" style="min-width:760px">
+            <thead><tr><th style="width:52px">Sr. No.</th><th style="min-width:200px">Location of training</th><th style="width:190px">Training conducted at</th><th style="width:140px">No. of participants</th><th style="min-width:200px">Feedback received</th><th style="width:36px"></th></tr></thead>
+            <tbody><sc-for list="{{ repCb }}" as="r" hint-placeholder-count="1">
+              <tr><td style="padding-top:14px">{{ r.sr }}</td><td><input data-sec="cbRows" data-idx="{{ r.idx }}" data-field="location" value="{{ r.location }}" onChange="{{ onRep }}"></td><td><select data-sec="cbRows" data-idx="{{ r.idx }}" data-field="level" value="{{ r.level }}" onChange="{{ onRep }}"><option value="">Select</option><option value="State level">State level</option><option value="District level">District level</option><option value="Block level">Block level</option></select></td><td><input data-sec="cbRows" data-idx="{{ r.idx }}" data-field="participants" value="{{ r.participants }}" onChange="{{ onRep }}" inputMode="numeric" placeholder="0"></td><td><input data-sec="cbRows" data-idx="{{ r.idx }}" data-field="feedback" value="{{ r.feedback }}" onChange="{{ onRep }}"></td><td><button data-sec="cbRows" data-idx="{{ r.idx }}" onClick="{{ delRep }}" title="Remove row" style="width:28px;height:28px;border:none;background:transparent;color:var(--ink-500);cursor:pointer;display:flex;align-items:center;justify-content:center"><span class="material-icons" style="font-size:18px">close</span></button></td></tr>
+            </sc-for></tbody>
+          </table></div>
+          <button data-sec="cbRows" onClick="{{ addRep }}" style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px dashed var(--border-strong);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:16px">add</span>Add row</button>
+        </div>
+
+        <div style="background:#fff;border:1px solid rgb(232,223,201);border-radius:16px;padding:20px">
+          <div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900);padding-bottom:10px;border-bottom:1px solid var(--border-soft);margin-bottom:14px">Table 3 · Additional activities, challenges, feedback, learnings or support required from NITI Aayog</div>
+          <textarea rows="5" data-sec="g" data-field="remarks" value="{{ rep.remarks }}" onChange="{{ onRep }}" placeholder="Including anything regarding the NFS portal" style="resize:vertical"></textarea>
+        </div>
+        <div style="background:#fff;border:1px solid rgb(232,223,201);border-radius:16px;padding:20px">
+          <div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900);padding-bottom:10px;border-bottom:1px solid var(--border-soft);margin-bottom:14px">Review and submit</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+            <sc-for list="{{ repSummary }}" as="k" hint-placeholder-count="4"><div style="padding:12px 14px;border:1px solid var(--border-soft);border-radius:10px;background:rgb(255,253,249)"><div style="font-size:11.5px;color:var(--ink-500)">{{ k.label }}</div><div style="font-size:15px;font-weight:600;color:var(--ink-900);margin-top:3px">{{ k.value }}</div></div></sc-for>
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-start;margin-top:14px;padding:10px 12px;border-radius:10px;background:rgb(253,240,205);font-size:12.5px;color:rgb(84,58,37);line-height:1.5"><span class="material-icons" style="font-size:18px;color:rgb(176,124,44)">info</span><span>After submission you can edit this report for 48 hours. After that, changes need approval from the NITI Super Admin. Download the PDF, get it signed, and upload the signed copy to complete the quarter.</span></div>
+        </div>
+        </div></sc-if>
+      </div>
+      </div>
+      <div style="flex:none;background:rgb(255,253,249);border-top:1px solid var(--border);padding:12px 28px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="font-size:12px;color:var(--ink-500)">{{ repFootStamp }}</div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <sc-if value="{{ stepHasPrev }}" hint-placeholder-val="{{ false }}"><button onClick="{{ stepPrev }}" style="display:inline-flex;align-items:center;gap:4px;padding:10px 16px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;color:var(--ink-700);cursor:pointer"><span class="material-icons" style="font-size:18px">chevron_left</span>Back</button></sc-if>
+          <button onClick="{{ downloadTemplate }}" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;color:var(--ink-700);cursor:pointer"><span class="material-icons" style="font-size:18px">download</span>Download draft</button>
+          <button onClick="{{ saveDraft }}" style="padding:10px 18px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;color:var(--ink-700);cursor:pointer">{{ repDraftLabel }}</button>
+          <sc-if value="{{ stepHasNext }}" hint-placeholder-val="{{ true }}"><button onClick="{{ stepNext }}" style="display:inline-flex;align-items:center;gap:4px;padding:10px 20px;border:none;border-radius:999px;background:rgb(84,58,37);color:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Next<span class="material-icons" style="font-size:18px">chevron_right</span></button></sc-if>
+          <sc-if value="{{ stepIsLast }}" hint-placeholder-val="{{ false }}"><button data-table="report" onClick="{{ onTick }}" disabled="{{ repReadOnly }}" style="padding:10px 20px;border:none;border-radius:999px;background:rgb(84,58,37);color:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;opacity:{{ repSubmitOpacity }}">{{ repSubmitLabel }}</button></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ ucOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="sit-sheet" style="position:fixed;inset:0;background:rgb(249,246,239);z-index:70;display:flex;flex-direction:column;font-family:'Work Sans',sans-serif">
+      <div style="flex:none;background:rgb(255,253,249);border-bottom:1px solid var(--border);padding:12px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;z-index:2">
+        <div><div style="font-family:Poppins,sans-serif;font-size:18px;font-weight:700;color:var(--navy-800)">Utilization Certificate · Form GFR 12-C</div><div style="font-size:12.5px;color:var(--ink-500)">Annexure M · See Rule 239 · For State/UT Governments, where expenditure is incurred by Govt. bodies only</div></div>
+        <button onClick="{{ closeUc }}" style="width:38px;height:38px;border:1px solid var(--border);border-radius:50%;background:#fff;cursor:pointer;color:var(--ink-700);display:flex;align-items:center;justify-content:center"><span class="material-icons">close</span></button>
+      </div>
+      <div style="flex:1;min-height:0;overflow-y:auto">
+      <div class="sit-tbl" style="max-width:960px;margin:0 auto;padding:24px 28px 32px;display:flex;flex-direction:column;gap:16px;min-width:0;box-sizing:border-box">
+
+        <div style="background:#fff;border:1px solid rgb(232,223,201);border-radius:16px;padding:20px">
+          <div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900);padding-bottom:10px;border-bottom:1px solid var(--border-soft);margin-bottom:14px">1. Sanction letters and certificate</div>
+          <div style="overflow-x:auto"><table class="sit-tbl" style="min-width:520px">
+            <thead><tr><th style="width:52px">Sl. No.</th><th style="min-width:220px">Letter No.</th><th style="width:160px">Date</th><th style="width:180px">Amount (₹)</th><th style="width:36px"></th></tr></thead>
+            <tbody><sc-for list="{{ ucLetters }}" as="r" hint-placeholder-count="1">
+              <tr><td style="padding-top:14px">{{ r.sr }}</td><td><input data-sec="letters" data-idx="{{ r.idx }}" data-field="no" value="{{ r.no }}" onChange="{{ onUc }}"></td><td><input data-sec="letters" data-idx="{{ r.idx }}" data-field="date" value="{{ r.date }}" onChange="{{ onUc }}" type="date"></td><td><input data-sec="letters" data-idx="{{ r.idx }}" data-field="amount" value="{{ r.amount }}" onChange="{{ onUc }}" inputMode="numeric" placeholder="0"></td><td><button data-sec="letters" data-idx="{{ r.idx }}" onClick="{{ delUc }}" title="Remove row" style="width:28px;height:28px;border:none;background:transparent;color:var(--ink-500);cursor:pointer;display:flex;align-items:center;justify-content:center"><span class="material-icons" style="font-size:18px">close</span></button></td></tr>
+            </sc-for></tbody>
+          </table></div>
+          <button data-sec="letters" onClick="{{ addUc }}" style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px dashed var(--border-strong);border-radius:999px;background:#fff;color:rgb(84,58,37);font-family:'Work Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:16px">add</span>Add row</button>
+          <p style="margin:20px 0 0;font-size:13.5px;line-height:2.3;color:var(--ink-900)">Certified that out of Rs. <strong>{{ ucSanctioned }}</strong> of grants sanctioned during the year <select data-sec="g" data-field="year" value="{{ uc.year }}" onChange="{{ onUc }}" style="display:inline-block;width:auto;padding:3px 24px 3px 6px;vertical-align:baseline"><sc-for list="{{ repFys }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}">{{ o.v }}</option></sc-for></select> in favour of <input data-sec="g" data-field="favour" value="{{ uc.favour }}" onChange="{{ onUc }}" style="display:inline-block;width:320px;padding:3px 6px;border:none;border-bottom:1px solid var(--border-strong);border-radius:0;background:transparent;vertical-align:baseline"> under the Ministry/Department Letter No. given in the margin and Rs. <input inputMode="numeric" data-sec="g" data-field="unspent" value="{{ uc.unspent }}" onChange="{{ onUc }}" placeholder="0" style="display:inline-block;width:130px;padding:3px 6px;border:none;border-bottom:1px solid var(--border-strong);border-radius:0;background:transparent;vertical-align:baseline"> on account of unspent balance of the previous year, a sum of Rs. <input inputMode="numeric" data-sec="g" data-field="utilised" value="{{ uc.utilised }}" onChange="{{ onUc }}" placeholder="0" style="display:inline-block;width:130px;padding:3px 6px;border:none;border-bottom:1px solid var(--border-strong);border-radius:0;background:transparent;vertical-align:baseline"> has been utilized for the purpose of <input data-sec="g" data-field="purpose" value="{{ uc.purpose }}" onChange="{{ onUc }}" style="display:inline-block;width:260px;padding:3px 6px;border:none;border-bottom:1px solid var(--border-strong);border-radius:0;background:transparent;vertical-align:baseline"> for which it was sanctioned and that the balance of Rs. <strong style="color:{{ ucBalColor }}">{{ ucBalance }}</strong> remaining unutilized at the end of the year has been surrendered to Government (vide No. <input data-sec="g" data-field="surrNo" value="{{ uc.surrNo }}" onChange="{{ onUc }}" style="display:inline-block;width:150px;padding:3px 6px;border:none;border-bottom:1px solid var(--border-strong);border-radius:0;background:transparent;vertical-align:baseline"> dated <input type="date" data-sec="g" data-field="surrDate" value="{{ uc.surrDate }}" onChange="{{ onUc }}" style="display:inline-block;width:160px;padding:3px 6px;border:none;border-bottom:1px solid var(--border-strong);border-radius:0;background:transparent;vertical-align:baseline">) / will be adjusted towards the grants-in-aid payable during the next year <input data-sec="g" data-field="nextYear" value="{{ uc.nextYear }}" onChange="{{ onUc }}" placeholder="FY" style="display:inline-block;width:110px;padding:3px 6px;border:none;border-bottom:1px solid var(--border-strong);border-radius:0;background:transparent;vertical-align:baseline">.</p>
+        </div>
+
+        <div style="background:#fff;border:1px solid rgb(232,223,201);border-radius:16px;padding:20px">
+          <div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900);padding-bottom:10px;border-bottom:1px solid var(--border-soft);margin-bottom:14px">2. Component-wise details of fund utilization</div>
+          <div style="font-size:12px;color:var(--ink-500);margin:-8px 0 12px">Amounts in ₹ crores. Amount remaining is calculated.</div>
+          <div style="overflow-x:auto"><table class="sit-tbl" style="min-width:720px">
+            <thead><tr><th style="width:52px">S. No.</th><th style="white-space:normal;min-width:260px">Components under State Support Mission</th><th style="width:150px">Amount sanctioned</th><th style="width:150px">Amount utilized</th><th style="width:150px">Amount remaining</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ ucComps }}" as="r" hint-placeholder-count="4">
+                <tr><td style="padding-top:14px">{{ r.sr }}</td><td style="padding-top:14px;color:var(--ink-900)">{{ r.name }}</td><td><input data-sec="comps" data-idx="{{ r.idx }}" data-field="sanc" value="{{ r.sanc }}" onChange="{{ onUc }}" inputMode="decimal" placeholder="0.00"></td><td><input data-sec="comps" data-idx="{{ r.idx }}" data-field="util" value="{{ r.util }}" onChange="{{ onUc }}" inputMode="decimal" placeholder="0.00"></td><td style="padding-top:14px;font-weight:600;color:{{ r.remColor }}">{{ r.remaining }}</td></tr>
+              </sc-for>
+              <tr style="background:rgb(253,240,205)"><td></td><td style="font-weight:600;color:var(--ink-900)">Total</td><td style="font-weight:600;color:var(--ink-900)">{{ ucTot.sanc }}</td><td style="font-weight:600;color:var(--ink-900)">{{ ucTot.util }}</td><td style="font-weight:700;color:var(--ink-900)">{{ ucTot.rem }}</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div style="background:#fff;border:1px solid rgb(232,223,201);border-radius:16px;padding:20px">
+          <div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900);padding-bottom:10px;border-bottom:1px solid var(--border-soft);margin-bottom:14px">3. Certification and checks exercised</div>
+          <p style="margin:0 0 14px;font-size:13.5px;line-height:1.7;color:var(--ink-900)">Certified that I have satisfied myself that the conditions on which the grant-in-aid was sanctioned have been duly fulfilled / are being fulfilled and that I have exercised the following checks to see that the money was actually utilized for the purpose for which it was sanctioned.</p>
+          <div style="font-size:12.5px;font-weight:600;color:var(--ink-700);margin-bottom:8px">Kind of checks exercised</div>
+          <div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{ ucChecks }}" as="r" hint-placeholder-count="3">
+            <div style="display:flex;gap:10px;align-items:center"><span style="width:20px;font-size:13px;color:var(--ink-500)">{{ r.sr }}.</span><input data-sec="checks" data-idx="{{ r.idx }}" data-field="v" value="{{ r.v }}" onChange="{{ onUc }}" placeholder="e.g. Verified against audited statement of accounts"></div>
+          </sc-for></div>
+        </div>
+
+        <div style="background:#fff;border:1px solid rgb(232,223,201);border-radius:16px;padding:20px">
+          <div style="font-family:Poppins,sans-serif;font-size:14px;font-weight:600;color:var(--ink-900);padding-bottom:10px;border-bottom:1px solid var(--border-soft);margin-bottom:14px">4. Signatory</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+            <label style="font-size:12.5px;color:var(--ink-700);font-weight:600">Name<input data-sec="g" data-field="name" value="{{ uc.name }}" onChange="{{ onUc }}" style="margin-top:5px"></label>
+            <label style="font-size:12.5px;color:var(--ink-700);font-weight:600">Designation<input data-sec="g" data-field="designation" value="{{ uc.designation }}" onChange="{{ onUc }}" style="margin-top:5px"></label>
+            <label style="font-size:12.5px;color:var(--ink-700);font-weight:600">Date<input type="date" data-sec="g" data-field="date" value="{{ uc.date }}" onChange="{{ onUc }}" style="margin-top:5px"></label>
+            <label style="font-size:12.5px;color:var(--ink-700);font-weight:600">Seal &amp; signature<label style="margin-top:5px;display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px dashed var(--border-strong);border-radius:7px;background:#fff;font-weight:500;color:var(--ink-700);cursor:pointer;font-size:12.5px"><span class="material-icons" style="font-size:16px;color:rgb(176,124,44)">upload_file</span>{{ ucSealLabel }}<input type="file" accept=".pdf,.png,.jpg,.jpeg" data-sec="g" data-field="seal" onChange="{{ onUc }}" style="display:none"></label></label>
+          </div>
+          <p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:var(--ink-500)">PS: The UC shall disclose separately the actual expenditure incurred and loans and advances given to suppliers of stores and assets, to construction agencies and like in accordance with scheme guidelines and in furtherance to the scheme objectives, which do not constitute expenditure at the stage. These shall be treated as utilized grants but allowed to be carried forward.</p>
+        </div>
+      </div>
+      </div>
+      <div style="flex:none;background:rgb(255,253,249);border-top:1px solid var(--border);padding:12px 28px;display:flex;justify-content:flex-end;gap:10px">
+        <button onClick="{{ closeUc }}" style="padding:10px 18px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;color:var(--ink-700);cursor:pointer">Save draft and close</button>
+        <button onClick="{{ downloadUcDraft }}" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border:1px solid rgb(84,58,37);border-radius:999px;background:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;color:rgb(84,58,37);cursor:pointer"><span class="material-icons" style="font-size:18px">download</span>Download draft UC</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border:none;border-radius:999px;background:rgb(84,58,37);color:#fff;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer"><span class="material-icons" style="font-size:18px">upload_file</span>{{ ucScanLabel }}<input type="file" accept=".pdf" onChange="{{ uploadScannedUc }}" style="display:none"></label>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:100"><div class="sit-toast" style="background:rgb(46,36,22);color:#fff;padding:12px 18px;border-radius:999px;font-size:13px;box-shadow:rgba(0,0,0,0.25) 0 10px 30px;z-index:80;display:flex;align-items:center;gap:8px;max-width:90vw"><span class="material-icons" style="font-size:18px;color:rgb(244,180,0)">info</span>{{ toast }}</div></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  constructor(p){
+    super(p);
+    let id=1; const row=(d,locked=true)=>({id:id++,locked,...d});
+    this.state={
+      tab:'docs', view:'all', lkiView:false, editReq:null, editReason:'', store:{}, menuOpen:false, step:1, actF:{status:'',q:'',fy:'',from:'',to:''}, docF:{fy:'',q:'',cat:'',from:'',to:''}, fundF:{fy:'',q:'',from:'',to:''}, pubF:{fy:'',q:'',from:'',to:''}, uploadCat:'Others', uploadTitle:'', fundQ:1, oneTime:{notif:'GSIT_Notification_19-05-2025.pdf',org:''}, uploadDoc:'', profileOpen:false, aboutOpen:false,
+      about:{draft:'The Goa State Institution for Transformation (GSIT) was constituted on 19 May 2025 to strengthen the existing Directorate of Planning, Statistics & Evaluation (DPSE) under the State Support Mission of NITI Aayog. GSIT works with the Government of Goa on five priority areas: Women Entrepreneurship Platform, Agriculture and Allied Activities, Environment and Climate Action, Education & Skill Development, and Health Care. Its Programme Implementation Unit has all nine subject experts in place. Goa University was onboarded as the Lead Knowledge Institution (LKI) in 2025.',status:'live'}, confirm:null, uploadOpen:false, uploadFile:'', reportOpen:false, toast:'',
+      tables:{
+        leadership:[row({name:'Shri Sarpreet Singh Gill',email:'Sec-wrd@goa.gov.in',designation:'Chairman',mobile:'9560235566',tenureFrom:'2025-05-19',tenureTo:'',nodal:''}),row({name:'Shri Vijay B. Saxena',email:'dir-dpse.goa@gov.in',designation:'Member Secretary · Director, DPSE',mobile:'9850685080',tenureFrom:'2025-05-19',tenureTo:'',nodal:''}),row({name:'Dr. Kailas Gokhale',email:'Planning-dpse.goa@gov.in',designation:'Member',mobile:'9096144876',tenureFrom:'2025-05-19',tenureTo:'',nodal:''}),row({name:'Shri Babaji V. Gaonkar',email:'Planning-dpse.goa@gov.in',designation:'Member · Statistical Officer (SIT nodal)',mobile:'7798687267',tenureFrom:'2025-05-19',tenureTo:'',nodal:'Yes'}),row({name:'Shri Shivanand Alornecar',email:'Planning-dpse.goa@gov.in',designation:'Member',mobile:'9011320844',tenureFrom:'2025-05-19',tenureTo:'',nodal:''})],
+        piu:[row({name:'Ms. Madhuri Chandrakant Gauns',designation:'Expert for Mentoring, Training & Networking',sector:'Mentoring, Training & Networking',doj:'2025-09-10',mobile:'',email:'',status:'Joined',remarks:''}),row({name:'Shri Brijesh Bhanudas Narvekar',designation:'Expert for Finance & Business Support Service',sector:'Finance & Business Support Service',doj:'2025-09-10',mobile:'',email:'',status:'Joined',remarks:''}),row({name:'Ms. Manisha Mahesh Shetkar',designation:'Expert for Legal & Compliance',sector:'Legal & Compliance',doj:'2025-09-10',mobile:'',email:'',status:'Joined',remarks:''}),row({name:'Ms. Veeral Pradip Arambolkar',designation:'Expert for Market Linkage',sector:'Market Linkage',doj:'2025-09-10',mobile:'',email:'',status:'Joined',remarks:''}),row({name:'Shri Sagar Tukaram Majik',designation:'Expert for Agriculture, Animal Husbandry & Fisheries Sector',sector:'Agriculture, Animal Husbandry & Fisheries',doj:'2025-09-10',mobile:'',email:'',status:'Joined',remarks:''}),row({name:'Ms. Siddhi Raut Mulgaonkar',designation:'Expert for Technology, Innovation & Infrastructure',sector:'Technology, Innovation & Infrastructure',doj:'2025-09-10',mobile:'',email:'',status:'Joined',remarks:''}),row({name:'Shri Nikhil Caeiro',designation:'Expert for Environment Sector',sector:'Environment',doj:'2025-09-10',mobile:'',email:'',status:'Joined',remarks:''}),row({name:'Dr. Sneha Bhagwat',designation:'Health Care Expert',sector:'Health Care',doj:'2025-09-10',mobile:'',email:'',status:'Joined',remarks:''}),row({name:'Ms. Bernice Jessica Desouza',designation:'Expert for Education & Skill Development Sector',sector:'Education & Skill Development',doj:'2025-09-10',mobile:'',email:'',status:'Joined',remarks:''})],
+        mne:[row({name:'Shri Sunder Rohidas Dicholkar',designation:'State Coordinator',sector:'M&E Unit',doj:'2025-09-10',mobile:'',email:'',status:'Joined',remarks:''}),row({name:'Ms. Shravani Amshekar',designation:'Project Officer',sector:'M&E Unit',doj:'2025-09-10',mobile:'',email:'',status:'Joined',remarks:''})],
+        activities:[row({q:'2026-27 Q1',type:'Workshops / Conferences',status:'Completed',action:"Women Entrepreneurship Platform launched for the State.",attachment:'',remarks:'Priority area: Women Entrepreneurship Platform'}),row({q:'2026-27 Q1',type:'Capacity building',status:'Completed',action:"Guidance for overall crop cultivation techniques for exotic vegetables.",attachment:'',remarks:'Priority area: Agriculture and Allied Activities'}),row({q:'2026-27 Q1',type:'Workshops / Conferences',status:'Completed',action:"Brainstorming session on End-of-Life Care.",attachment:'',remarks:'Priority area: Health Care'}),row({q:'2026-27 Q1',type:'Capacity building',status:'Completed',action:"Health with Ayurveda campaign, 'Checked by Doctor 2.0'.",attachment:'',remarks:'Priority area: Health Care'}),row({q:'2026-27 Q2',type:'Capacity building',status:'Under process',action:"Entrepreneurial Capacity Building and Digital Enablement Programme.",attachment:'',remarks:''}),row({q:'2026-27 Q2',type:'Capacity building',status:'Under process',action:"Viksit Granthalaya: Advancing Libraries for a Knowledge-Driven Society.",attachment:'',remarks:''})],
+        pubs:[row({name:"Economic Survey Analysis",status:'Completed',sector:'Economy & Planning',sectorOther:'',attachment:'',publicDomain:'Yes',q:'2026-27 Q1'}),row({name:"Goa Survey Analysis",status:'Completed',sector:'Economy & Planning',sectorOther:'',attachment:'',publicDomain:'Yes',q:'2026-27 Q1'}),row({name:"Union Budget Analysis",status:'Completed',sector:'Economy & Planning',sectorOther:'',attachment:'',publicDomain:'Yes',q:'2026-27 Q1'}),row({name:"Vision Document",status:'Under process',sector:'Economy & Planning',sectorOther:'',attachment:'',publicDomain:'No',q:'2026-27 Q2'})]
+      },
+      fund:{fy:'2026-27',byFy:{'2025-26':{disbursed:20800000,cum:['','','','5400000'],locked:[true,true,true,true],st:'In progress'},'2026-27':{disbursed:10250000,cum:['','6600000','',''],locked:[true,true,false,false],st:'Completed'}}},
+      nfs:{users:'4',polPub:'1',polRev:'0',bpPub:'1',bpRev:'0',cb:'2',locked:true},
+      ucOpen:false, ucSubmitted:'', ucEnabled:false, repStatus:'draft', repSavedAt:'', repSubmittedAt:0, repDownloadedAt:'', repSigned:'',
+      report:{seeded:false,date:new Date().toISOString().slice(0,10),fy:'2026-27',quarter:'Q2',state:'Goa',sit:'Goa State Institution for Transformation (GSIT) / Directorate of Planning, Statistics & Evaluation',url:'',formed:'2025-05-19',
+        officials:[{role:'Chairman',name:'Shri Sarpreet Singh Gill',email:'Sec-wrd@goa.gov.in',mobile:'9560235566'},{role:'Member Secretary',name:'Shri Vijay B. Saxena',email:'dir-dpse.goa@gov.in',mobile:'9850685080'},{role:'Member',name:'Dr. Kailas Gokhale',email:'Planning-dpse.goa@gov.in',mobile:'9096144876'},{role:'Member',name:'Shri Babaji V. Gaonkar',email:'Planning-dpse.goa@gov.in',mobile:'7798687267'},{role:'Member',name:'Shri Shivanand Alornecar',email:'Planning-dpse.goa@gov.in',mobile:'9011320844'}],
+        nodal:[{who:'SIT',name:'Shri Babaji V. Gaonkar',designation:'Statistical Officer',email:'Planning-dpse.goa@gov.in',mobile:'7798687267'},{who:'LKI',name:'Dr. Rajanala Nirmala',designation:'Associate Professor, Goa University',email:'nirmala@unigoa.ac.in',mobile:'9923000060'}],
+        funds:['PIU – hiring of experts/consultants','Monitoring & Evaluation Unit & Data Analytics Unit','Undertaking studies, projects, workshops etc.','Administrative expenditure'].map((name,i)=>({name,d:[['5125000','1537500','2562500','1025000'][i],'','','',''],u:['','','','',''],uc:'',ucReason:'',remarks:''})),
+        piu:null,acts:null,pubs:null,actsFile:'',pubsFile:'',nfsNodal:'',nfsActive:'',nfsNew:'',nfsNewFile:'',bpUp:'',bpRev:'',pol:'',cb:'',cbRows:[{location:'',level:'',participants:'',feedback:''}],remarks:''},
+      uc:{letters:[{no:'',date:'',amount:''}],year:'2026-27',favour:'Goa State Institution for Transformation (GSIT) / Directorate of Planning, Statistics & Evaluation',unspent:'',utilised:'',purpose:'State Support Mission',surrNo:'',surrDate:'',nextYear:'',
+        comps:['Support to States/UTs for Programme Implementation Unit','Support to States for establishing and strengthening M&E System and Data Analytics Platform','Support to States for undertaking studies, projects, workshops, conferences, etc.','Administrative Expenditure of PIU including travel'].map(name=>({name,sanc:'',util:''})),
+        checks:['','',''],name:'',designation:'',date:'',seal:''},
+      docs:[{fy:'2026-27',dt:'2026-04-20',name:'Sanction Order · FY 2026-27',amt:10250000,status:'Issued'},{fy:'2025-26',dt:'2026-03-25',name:'Sanction Order · up to March 2026',amt:20800000,status:'Issued'},{fy:'2025-26',dt:'2025-05-19',name:'Government Order / Notification of SIT · 19 May 2025',amt:0,status:'Uploaded',when:'19 May 2025'}],
+    };
+    this.nextId=id;
+    this.state.tables.activities=this.state.tables.activities.map((r,i)=>({...r,q:r.q||(r.status==='Completed'?'2026-27 Q1':'2026-27 Q2')}));
+    this.sectors=['Agriculture & Allied','Education','Health & Nutrition','Energy','Economy & Planning','Industry & MSME','Infrastructure','Skilling & Livelihoods','Tourism','Urban Development','Water & Sanitation','Environment & Climate'];
+    this.fyOptions=[{v:'2025-26'},{v:'2026-27'}];
+    this.actQuarters=[{v:'2025-26 Q4'},{v:'2026-27 Q1'},{v:'2026-27 Q2'}];
+    this.GRACE=48*3600*1000;
+    this.stamp=(t)=>new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    this.repFys=[{v:'2026-27'},{v:'2027-28'},{v:'2028-29'},{v:'2029-30'},{v:'2030-31'}];
+  }
+  componentDidMount(){ this._lastK=this.state.lkiView+'|'+this.state.view; this.kickCounts(); }
+  componentDidUpdate(){ const k=this.state.lkiView+'|'+this.state.view; if(k!==this._lastK){ this._lastK=k; this.kickCounts(); } }
+  kickCounts(){ cancelAnimationFrame(this._raf); const t0=performance.now(), dur=900; const tick=now=>{ const p=Math.min(1,(now-t0)/dur); this.setState({countP:1-Math.pow(1-p,3)}); if(p<1) this._raf=requestAnimationFrame(tick); }; this.setState({countP:0}); this._raf=requestAnimationFrame(tick); }
+  componentWillUnmount(){ cancelAnimationFrame(this._raf); }
+  anim(final){ const p=this.state.countP; if(p===undefined||p>=1) return final; final=String(final); const m=final.match(/-?\d[\d,]*\.?\d*/); if(!m) return final; const target=parseFloat(m[0].replace(/,/g,'')); if(isNaN(target)) return final; const dec=(m[0].split('.')[1]||'').length, useIN=m[0].includes(','); const v=target*p; const num=dec?v.toFixed(dec):(useIN?this.fmtIN(String(Math.round(v))):String(Math.round(v))); return final.slice(0,m.index)+num+final.slice(m.index+m[0].length); }
+  fmtIN(s){ s=String(s??'').replace(/\D/g,''); if(!s) return ''; const l=s.slice(-3), r=s.slice(0,-3); return (r?r.replace(/\B(?=(\d{2})+(?!\d))/g,',')+',':'')+l; }
+  num(s){ return parseInt(String(s??'').replace(/\D/g,'')||'0',10); }
+  cr(n){ const v=n/1e7; return '₹'+(Math.round(v*1000)/1000).toString()+' Cr'; }
+  /* ---- Master filter (Cumulative / FY) -> child filters ----
+     The master pill (state.view) decides which financial years, quarters and dates every
+     section-level filter may offer. Child selections that fall outside the master scope are reset. */
+  qWin(fy,q){ const a=parseInt(fy,10), w={Q1:[a+'-04-01',a+'-06-30'],Q2:[a+'-07-01',a+'-09-30'],Q3:[a+'-10-01',a+'-12-31'],Q4:[(a+1)+'-01-01',(a+1)+'-03-31']}; return w[q]||[a+'-04-01',(a+1)+'-03-31']; }
+  scope(view,f){
+    const all=this.fyOptions.map(o=>o.v), fys=view==='all'?all:[view];
+    const fy=fys.includes(f.fy)?f.fy:(fys.length===1?fys[0]:'');
+    const q=['Q1','Q2','Q3','Q4'].includes(f.q)?f.q:'';
+    const wins=(fy?[fy]:fys).map(y=>this.qWin(y,q));
+    const min=wins.map(w=>w[0]).sort()[0], max=wins.map(w=>w[1]).sort().pop();
+    let from=f.from||'', to=f.to||'';
+    if(from&&(from<min||from>max)) from='';
+    if(to&&(to<min||to>max)) to='';
+    if(from&&to&&from>to) to='';
+    return {fys,fy,q,min,max,from,to,single:fys.length===1};
+  }
+  fyOpts(sc,ph,pre){ const l=sc.fys.map(v=>({v,label:pre+v})); return sc.single?l:[{v:'',label:ph}].concat(l); }
+  qOpts(sc,ph,short){
+    const M={Q1:['Apr','Jun',0],Q2:['Jul','Sep',0],Q3:['Oct','Dec',0],Q4:['Jan','Mar',1]}, a=parseInt(sc.fy||(sc.single?sc.fys[0]:''),10);
+    return [{v:'',label:ph}].concat(['Q1','Q2','Q3','Q4'].map(q=>({v:q,label:short?q:q+' · '+M[q][0]+'–'+M[q][1]+(a?' '+(a+M[q][2]):'')})));
+  }
+  fmtD(i){ if(!i) return ''; const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return i.slice(8,10)+' '+M[+i.slice(5,7)-1]+' '+i.slice(0,4); }
+  isoToday(){ const d=new Date(), p=(n)=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+  dtOf(d){ if(d.dt) return d.dt; const a=parseInt(d.fy,10); return a?a+'-04-01':''; }
+  qOfIso(i){ if(!i) return ''; const m=+i.slice(5,7); return m>=4&&m<=6?'Q1':m>=7&&m<=9?'Q2':m>=10?'Q3':'Q4'; }
+  setMaster=(v)=>{
+    const view=v||'all';
+    this.setState(s=>{
+      const fix=(f)=>{ const sc=this.scope(view,f); return {...f,fy:view==='all'?sc.fy:'',q:sc.q,from:sc.from,to:sc.to}; };
+      return {view,fund:(view!=='all'&&s.fund.byFy[view])?{...s.fund,fy:view}:s.fund,docF:fix(s.docF),fundF:fix(s.fundF),actF:fix(s.actF),pubF:fix(s.pubF)};
+    });
+  }
+  setChild=(key,patch)=>{
+    this.setState(s=>{
+      const cur={...s[key],...patch};
+      if('from' in patch&&cur.from&&cur.to&&cur.from>cur.to) cur.to='';
+      if('to' in patch&&cur.from&&cur.to&&cur.to<cur.from) cur.from='';
+      const sc=this.scope(s.view,cur);
+      return {[key]:{...cur,fy:s.view==='all'?sc.fy:'',q:sc.q,from:sc.from,to:sc.to}};
+    });
+  }
+  cfView(key,o){
+    const s=this.state, f=s[key], sc=this.scope(s.view,f), set=(p)=>this.setChild(key,p);
+    const base=s.view==='all'?'Master: Cumulative · all financial years':'Master: FY '+s.view;
+    const win=o.dates?' · dates '+this.fmtD(sc.min)+' – '+this.fmtD(sc.max):'';
+    return {
+      fy:sc.fy, q:sc.q, from:sc.from, to:sc.to, min:sc.min, max:sc.max, cat:f.cat||'', status:f.status||'',
+      fyOpts:this.fyOpts(sc,o.fyPh||'All financial years',o.fyPre===undefined?'FY ':o.fyPre), qOpts:this.qOpts(sc,o.qPh||'All quarters',!!o.short),
+      onFy:(e)=>set({fy:e.target.value}), onQ:(e)=>set({q:e.target.value}), onFrom:(e)=>set({from:e.target.value}), onTo:(e)=>set({to:e.target.value}), onCat:(e)=>set({cat:e.target.value}), onStatus:(e)=>set({status:e.target.value}),
+      active:!!(sc.q||(!sc.single&&sc.fy)||sc.from||sc.to||f.cat||f.status),
+      onClear:()=>this.setState(s2=>({[key]:{...s2[key],fy:'',q:'',from:'',to:'',cat:'',status:''}})),
+      note:base+win
+    };
+  }
+  showToast(t){ this.setState({toast:t}); clearTimeout(this._tt); this._tt=setTimeout(()=>this.setState({toast:''}),3200); }
+  words(s){ return String(s||'').trim().split(/\s+/).filter(Boolean); }
+  blank(t){ const b={leadership:{name:'',email:'',designation:'',mobile:'',tenureFrom:'',tenureTo:'',nodal:''},piu:{name:'',designation:'',sector:'',doj:'',mobile:'',email:'',status:'',remarks:''},activities:{q:'2026-27 Q2',type:'',status:'',action:'',attachment:'',remarks:''},pubs:{name:'',status:'',sector:'',sectorOther:'',attachment:'',publicDomain:''}}; return {id:this.nextId++,locked:false,...(b[t]||b.piu)}; }
+  addRow(t){ this.setState(s=>({tables:{...s.tables,[t]:[...s.tables[t],this.blank(t)]}})); }
+  onCell=(e)=>{
+    const el=e.target, {table,id,field}=el.dataset; let v=el.type==='file'?(el.files&&el.files.length?(el.files.length>1?el.files.length+' files':el.files[0].name):''):el.value;
+    if(field==='mobile') v=v.replace(/\D/g,'').slice(0,10);
+    if(['q0','q1','q2','q3','received','utilised','committed'].includes(field)) v=this.fmtIN(v);
+    if(['users','cb','polPub','polRev','bpPub','bpRev','workshops','pubs','studies','hires','nfsUsers','nfsPol','nfsBp'].includes(field)) v=v.replace(/\D/g,'');
+    if(field==='action'){ const w=this.words(v); if(w.length>200) v=w.slice(0,200).join(' '); }
+    if(field==='attachment'&&table==='pubs'&&v&&!/\.pdf$/i.test(v)){ this.showToast('Only PDF files are accepted for publications.'); return; }
+    if(table==='fund'){ if(field==='cum'){ v=this.fmtIN(v); this.setState(s=>{const fy=s.fund.fy,q=s.fundQ,f=s.fund.byFy[fy];const cum=[...f.cum];cum[q]=v;return {fund:{...s.fund,byFy:{...s.fund.byFy,[fy]:{...f,cum}}}};}); return; } this.setState(s=>{const fy=s.fund.fy, cur=s.fund.byFy[fy]; const q=[...cur.q]; q[+field[1]]=v; return {fund:{...s.fund,byFy:{...s.fund.byFy,[fy]:{...cur,q}}}};}); return; }
+    if(table==='nfs'){ this.setState(s=>({nfs:{...s.nfs,[field]:v}})); return; }
+    if(table==='report'){ this.setState(s=>({report:{...s.report,[field]:v}})); return; }
+    if(table==='about'){ const w=this.words(v); if(w.length>300) v=w.slice(0,300).join(' '); this.setState(s=>({about:{...s.about,draft:v,status:s.about.status==='live'?'edited':s.about.status}})); return; }
+    this.setState(s=>({tables:{...s.tables,[table]:s.tables[table].map(r=>String(r.id)===id?{...r,[field]:v}:r)}}));
+  }
+  onTick=(e)=>{
+    const {table,id}=e.currentTarget.dataset;
+    if(table==='leadership'){ const r=this.state.tables.leadership.find(r=>String(r.id)===id); if(!r.name||!r.tenureFrom||!r.tenureTo||!r.nodal){ this.showToast('Name, Tenure and NITI nodal for State are mandatory.'); return; } }
+    if(table==='piu'||table==='mne'){ const r=this.state.tables[table].find(r=>String(r.id)===id); if(!r.status){ this.showToast('Choose a status of engagement first.'); return; } }
+    if(table==='activities'){ const r=this.state.tables.activities.find(r=>String(r.id)===id); if(!r.type||!r.status){ this.showToast('Type and status are required.'); return; } }
+    if(table==='pubs'){ const r=this.state.tables.pubs.find(r=>String(r.id)===id); if(!r.name||!r.status){ this.showToast('Name and status are required.'); return; } }
+    if(table==='report'){ const R=this.state.report; if(!R.date||!R.fy||!R.quarter){ this.setState({step:1}); this.showToast('Fill the date, quarter and financial year in Step 1.'); return; } }
+    if(table==='fund'){ const s=this.state,f=s.fund.byFy[s.fund.fy],q=s.fundQ,cur=this.num(f.cum[q]),prev=q>0?this.num(f.cum[q-1]):0; if(!f.cum[q]){ this.showToast('Enter the cumulative utilised amount.'); return; } if(cur<prev){ this.showToast('Cumulative figure cannot be lower than the previous quarter ('+'₹ '+this.fmtIN(prev)+').'); return; } if(cur>f.disbursed){ this.showToast('Cumulative utilised cannot exceed the disbursed amount.'); return; } }
+    if(table==='uc'){ const U=this.state.uc; if(!U.name||!U.designation){ this.showToast('Signatory name and designation are required.'); return; } }
+    if(table==='activities'){ const r=this.state.tables.activities.find(r=>String(r.id)===id); if(!r.action){ this.showToast('Describe the action taken before the final submission.'); return; } }
+    if(table==='about'){ if(this.words(this.state.about.draft).length<20){ this.showToast('Write at least 20 words before sending for approval.'); return; } }
+    const labels={about:'About SIT description',leadership:'Leadership entry',piu:'PIU member',mne:'M&E Unit member',activities:'Activity',pubs:'Publication',fund:'Fund utilisation for '+this.state.fund.fy,nfs:'NFS status',report:'Quarterly report back',uc:'Utilization Certificate (GFR 12-C)'};
+    this.setState({confirm:{table,id,text:labels[table]+' will be submitted.'}});
+  }
+  doConfirm=()=>{
+    const {table,id}=this.state.confirm;
+    if(table==='fund') this.setState(s=>{const fy=s.fund.fy,f=s.fund.byFy[fy],locked=[...f.locked];locked[s.fundQ]=true;return {fund:{...s.fund,byFy:{...s.fund.byFy,[fy]:{...f,locked,lockedAt:Date.now()}}},confirm:null};});
+    else if(table==='nfs') this.setState(s=>({nfs:{...s.nfs,locked:true},confirm:null}));
+    else if(table==='about') { this.setState(s=>({about:{...s.about,status:'pending'},confirm:null})); this.showToast('Sent to NITI Super Admin for approval.'); return; }
+    else if(table==='uc') { this.setState(s=>({confirm:null,ucOpen:false,ucSubmitted:s.uc.year,report:{...s.report,funds:s.report.funds.map(f=>({...f,uc:f.uc||'Y'}))},docs:[{fy:s.uc.year,dt:this.isoToday(),name:'Utilisation Certificate · GFR 12-C',amt:0,status:'Submitted'},...s.docs]})); this.showToast('Utilization Certificate submitted for FY '+this.state.uc.year+'.'); return; }
+    else if(table==='report') { const now=Date.now(); this.setState(s=>({confirm:null,reportOpen:false,repStatus:'submitted',repSubmittedAt:now,repSavedAt:'',docs:[{fy:s.report.fy,dt:this.isoToday(),name:'Quarterly Report Back · Annexure H · '+s.report.quarter,amt:0,status:'Submitted',when:this.stamp(now)},...s.docs]})); this.showToast('Report back submitted on '+this.stamp(now)+'. Editable for 48 hours.'); return; }
+    else this.setState(s=>({tables:{...s.tables,[table]:s.tables[table].map(r=>String(r.id)===id?{...r,locked:true,lockedAt:Date.now()}:r)},confirm:null}));
+    this.showToast('Submitted.');
+  }
+  lkiData(){
+    let id=this.nextId; const row=(d)=>({id:id++,locked:true,...d}); const out={
+      tables:{
+        leadership:[row({name:'Dr. Rajanala Nirmala',email:'nirmala@unigoa.ac.in',designation:'Associate Professor · LKI Nodal Officer, Goa University',mobile:'9923000060',tenureFrom:'2025-04-01',tenureTo:'',nodal:'Yes'})],
+        piu:[row({name:'Team member 1',designation:'Research Associate',sector:'Goa University LKI team',doj:'',mobile:'',email:'',status:'Joined',remarks:''}),row({name:'Team member 2',designation:'Research Associate',sector:'Goa University LKI team',doj:'',mobile:'',email:'',status:'Joined',remarks:''}),row({name:'Team member 3',designation:'Research Associate',sector:'Goa University LKI team',doj:'',mobile:'',email:'',status:'Joined',remarks:''}),row({name:'Team member 4',designation:'Research Associate',sector:'Goa University LKI team',doj:'',mobile:'',email:'',status:'Joined',remarks:''})],
+        mne:[],
+        activities:[row({q:'2026-27 Q2',type:'Studies',status:'Under process',action:"Decoding the Leaking Bucket: A Qualitative Assessment of Gen Z Turnover in Goan Hospitality MSMEs.",attachment:'',remarks:''}),row({q:'2026-27 Q2',type:'Workshops / Conferences',status:'Under process',action:"Multi-Stakeholder Workshop on Positioning Goa as a Wellness Destination: Policy, Challenges, and the Way Forward.",attachment:'',remarks:''}),row({q:'2026-27 Q2',type:'Capacity building',status:'Under process',action:"Entrepreneurial Capacity Building and Digital Enablement Programme.",attachment:'',remarks:''}),row({q:'2026-27 Q2',type:'Capacity building',status:'Under process',action:"Viksit Granthalaya: Advancing Libraries for a Knowledge-Driven Society.",attachment:'',remarks:''})],
+        pubs:[row({name:"Mapping Unemployment in Educated Youth in Goa with the perceived skill gaps of the Industry",status:'Completed',sector:'Skilling & Livelihoods',sectorOther:'',attachment:'',publicDomain:'Yes',q:'2025-26 Q4'}),row({name:"Planning, Monitoring, and Management of Khazan Lands using AI and GIS (in collaboration with ICAR)",status:'Completed',sector:'Agriculture & Allied',sectorOther:'',attachment:'',publicDomain:'Yes',q:'2025-26 Q4'}),row({name:"From Tradition to Tourism: Leveraging Local Festivals to Promote Sustainable Hinterland Tourism in Goa",status:'Completed',sector:'Tourism',sectorOther:'',attachment:'',publicDomain:'Yes',q:'2025-26 Q4'}),row({name:"Linking Policy, Knowledge, and Entrepreneurial Intentions: Insights from Goa's Homestay Sector",status:'Completed',sector:'Tourism',sectorOther:'',attachment:'',publicDomain:'Yes',q:'2025-26 Q4'})]
+      },
+      fund:{fy:'2026-27',byFy:{'2025-26':{disbursed:2500000,cum:['','','','2500000'],locked:[true,true,true,true],st:'In progress'},'2026-27':{disbursed:900000,cum:['','800000','',''],locked:[true,true,false,false],st:'Completed'}}},
+      nfs:{users:'4',polPub:'0',polRev:'0',bpPub:'1',bpRev:'0',cb:'2',locked:true},
+      docs:[{fy:'2026-27',dt:'2026-05-12',name:'Sanction Order · LKI · FY 2026-27',amt:1250000,status:'Issued'},{fy:'2025-26',dt:'2025-06-18',name:'Sanction Order · LKI · FY 2025-26',amt:2500000,status:'Issued'},{fy:'2025-26',dt:'2025-04-15',name:'Onboarding of Goa University as LKI',amt:0,status:'Uploaded'}]
+    }; this.nextId=id; return out;
+  }
+  toggleLki=()=>{
+    this.setState(s=>{ const cur=s.lkiView?'lki':'sit', next=s.lkiView?'sit':'lki';
+      const store={...s.store,[cur]:{tables:s.tables,fund:s.fund,nfs:s.nfs,docs:s.docs}};
+      const data=store[next]||(next==='lki'?this.lkiData():null);
+      return {lkiView:!s.lkiView,store,menuOpen:false,...(data||{})}; });
+  }
+  onEditReason=(e)=>this.setState({editReason:e.target.value});
+  sendEditReq=()=>{ const {table,id}=this.state.editReq; this.setState(s=>({editReq:null,editReason:'',repReqSent:table==='report'?true:s.repReqSent,tables:s.tables[table]?{...s.tables,[table]:s.tables[table].map(r=>String(r.id)===id?{...r,reqSent:true}:r)}:s.tables})); this.showToast('Edit request sent to NITI Super Admin. The row unlocks once approved.'); }
+  onEdit=(e)=>{
+    const {table,id}=e.currentTarget.dataset;
+    if(table==='activities'){ this.setState({editReq:{table,id}}); return; }
+    if(['leadership','piu','mne'].includes(table)){ const r=this.state.tables[table].find(r=>String(r.id)===id); if(!r.lockedAt||Date.now()-r.lockedAt>this.GRACE){ this.setState({editReq:{table,id}}); return; } }
+    if(table==='fund'){ const s=this.state,f=s.fund.byFy[s.fund.fy]; if(!f.lockedAt||Date.now()-f.lockedAt>this.GRACE){ this.setState({editReq:{table:'fund',id:s.fund.fy+'/'+s.fundQ}}); return; } this.setState(s2=>{const fy=s2.fund.fy,ff=s2.fund.byFy[fy],locked=[...ff.locked];locked[s2.fundQ]=false;return {fund:{...s2.fund,byFy:{...s2.fund.byFy,[fy]:{...ff,locked}}}};}); return; }
+    if(table==='fund') this.setState(s=>{const fy=s.fund.fy;return {fund:{...s.fund,byFy:{...s.fund.byFy,[fy]:{...s.fund.byFy[fy],locked:false}}}};});
+    else if(table==='nfs') this.setState(s=>({nfs:{...s.nfs,locked:false}}));
+    else this.setState(s=>({tables:{...s.tables,[table]:s.tables[table].map(r=>String(r.id)===id?{...r,locked:false}:r)}}));
+  }
+  onCross=(e)=>{
+    const {table,id}=e.currentTarget.dataset;
+    if(table==='fund') this.setState(s=>{const fy=s.fund.fy,f=s.fund.byFy[fy],cum=[...f.cum];cum[s.fundQ]='';return {fund:{...s.fund,byFy:{...s.fund.byFy,[fy]:{...f,cum}}}};});
+    else if(table==='nfs') this.setState(s=>({nfs:{...s.nfs,users:'',polPub:'',polRev:'',bpPub:'',bpRev:'',cb:''}}));
+    else this.setState(s=>({tables:{...s.tables,[table]:s.tables[table].filter(r=>String(r.id)!==id)}}));
+  }
+  blankRep(sec){ const b={officials:{role:'',name:'',email:'',mobile:''},piu:{position:'',status:'',name:'',doj:'',email:'',mobile:'',remarks:''},acts:{name:'',status:'',action:'',remarks:''},pubs:{name:'',status:'',shared:'',remarks:''},cbRows:{location:'',level:'',participants:'',feedback:''},letters:{no:'',date:'',amount:''}}; return {...(b[sec]||{})}; }
+  openReport=()=>{
+    this.setState(s=>{ const r={...s.report}, T=s.tables, st={'Completed':'Completed','Under process':'Under way'};
+      if(!r.seeded){ r.seeded=true; const lead=T.leadership[0];
+        const L=T.leadership; const pick=(re)=>L.find(x=>re.test(x.designation||''));
+        const vc=pick(/vice|chair/i)||L[0], ceo=pick(/ceo|chief exec/i)||L[1]||L[0], ps=pick(/secretary/i), dir=pick(/director/i), fin=pick(/finance|pfms|account/i)||T.mne[0];
+        const map={'Vice Chairperson':vc,'CEO':ceo,'Planning Secretary / Pr. Secretary':ps,'Director or any other officer':dir,'PFMS nodal / Finance related officer for SSM':fin};
+        r.nfsNodal=r.nfsNodal||'Shri Babaji V. Gaonkar · Statistical Officer · Planning-dpse.goa@gov.in · 7798687267';
+        r.piu=[...T.piu,...T.mne].map(p=>({position:[p.designation,p.sector].filter(Boolean).join(' – '),status:p.status,name:p.name,doj:p.doj,email:p.email,mobile:p.mobile,remarks:p.remarks}));
+        const cur=r.fy+' '+r.quarter; r.acts=T.activities.map(a=>({name:a.type,status:st[a.status]||'Yet to be initiated',action:a.action,remarks:a.remarks,file:a.attachment||'',done:a.status==='Completed'&&a.q<cur,doneIn:a.q}));
+        r.pubs=T.pubs.map(p=>({name:p.name,status:st[p.status]||'Yet to be initiated',shared:'',remarks:'',done:p.status==='Completed'&&(p.q||'2025-26 Q4')<cur,doneIn:p.q||'2025-26 Q4'}));
+        r.nfsActive=s.nfs.users; r.bpUp=s.nfs.bpPub; r.bpRev=s.nfs.bpRev; r.pol=s.nfs.polPub; r.cb=s.nfs.cb;
+      }
+      return {report:r,reportOpen:true,step:1}; });
+  }
+  saveDraft=()=>{ const now=Date.now(); this.setState({repSavedAt:this.stamp(now),reportOpen:false}); this.showToast('Draft saved at '+this.stamp(now)+'.'); }
+  downloadPdf=()=>{ const now=this.stamp(Date.now()); this.setState(s=>({repDownloadedAt:now,docs:s.docs.map(d=>d.name.startsWith('Quarterly Report Back')&&d.fy===s.report.fy?{...d,status:'PDF downloaded',when:now}:d)})); this.showToast('PDF downloaded on '+now+'. Get it signed and upload the signed copy.'); setTimeout(()=>window.print(),300); }
+  uploadSigned=(e)=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; e.target.value=''; const now=this.stamp(Date.now()); this.setState(s=>({repSigned:f.name,repStatus:'signed',docs:s.docs.map(d=>d.name.startsWith('Quarterly Report Back')&&d.fy===s.report.fy?{...d,status:'Signed copy uploaded',when:now}:d)})); this.showToast('Signed report uploaded: '+f.name); }
+  onRep=(e)=>{
+    const el=e.target,{sec,idx,field}=el.dataset;
+    let v=el.type==='file'?(el.files&&el.files.length?(el.files.length>1?el.files.length+' files':el.files[0].name):''):el.value;
+    if(el.type==='file') el.value='';
+    if(field==='mobile') v=v.replace(/\D/g,'').slice(0,10);
+    if(/^[du]\d$/.test(field)) v=this.fmtIN(v);
+    if(['participants','nfsActive','nfsNew','bpUp','bpRev','pol','cb'].includes(field)) v=v.replace(/\D/g,'');
+    this.setState(s=>{ const r={...s.report};
+      if(sec==='g') r[field]=v;
+      if(sec==='g'&&(field==='quarter'||field==='fy')){ const cur=r.fy+' '+r.quarter; r.acts=(r.acts||[]).map(a=>({...a,done:a.status==='Completed'&&a.doneIn<cur})); r.pubs=(r.pubs||[]).map(p=>({...p,done:p.status==='Completed'&&p.doneIn<cur})); }
+      else r[sec]=(s.report[sec]||[]).map((x,i)=>{ if(String(i)!==idx) return x; if(/^[du]\d$/.test(field)){ const a=[...x[field[0]]]; a[+field[1]]=v; return {...x,[field[0]]:a}; } return {...x,[field]:v}; });
+      return {report:r}; });
+  }
+  addRep=(e)=>{ const sec=e.currentTarget.dataset.sec; this.setState(s=>({report:{...s.report,[sec]:[...(s.report[sec]||[]),this.blankRep(sec)]}})); }
+  delRep=(e)=>{ const {sec,idx}=e.currentTarget.dataset; this.setState(s=>({report:{...s.report,[sec]:(s.report[sec]||[]).filter((_,i)=>String(i)!==idx)}})); }
+  onUc=(e)=>{
+    const el=e.target,{sec,idx,field}=el.dataset;
+    let v=el.type==='file'?(el.files&&el.files.length?el.files[0].name:''):el.value;
+    if(['amount','unspent','utilised'].includes(field)) v=this.fmtIN(v);
+    if(['sanc','util'].includes(field)) v=v.replace(/[^\d.]/g,'');
+    this.setState(s=>{ const u={...s.uc};
+      if(sec==='g') u[field]=v; else if(sec==='checks') u.checks=s.uc.checks.map((c,i)=>String(i)===idx?v:c);
+      else u[sec]=s.uc[sec].map((x,i)=>String(i)===idx?{...x,[field]:v}:x);
+      return {uc:u}; });
+  }
+  addUc=(e)=>{ const sec=e.currentTarget.dataset.sec; this.setState(s=>({uc:{...s.uc,[sec]:[...s.uc[sec],this.blankRep(sec)]}})); }
+  delUc=(e)=>{ const {sec,idx}=e.currentTarget.dataset; this.setState(s=>({uc:{...s.uc,[sec]:s.uc[sec].filter((_,i)=>String(i)!==idx)}})); }
+  templateRows(){
+    const R=this.state.report, fys=this.repFys.map(f=>f.v);
+    return {
+      'General':[['Field','Value'],['Date',R.date],['Quarter',R.quarter],['Financial year',R.fy],['Name of the State',R.state],['Name of SIT / Nodal Department',R.sit],['URL of Website',R.url],['NFS nodal officer (name & contact)',R.nfsNodal],['NFS active registered users',R.nfsActive],['NFS new users to be added',R.nfsNew],['Best practices uploaded/submitted',R.bpUp],['Best practices under review',R.bpRev],['Policies posted',R.pol],['Capacity building sessions',R.cb],['Additional remarks',R.remarks]],
+      'Officials':[['Official','Name','Email','Mobile'],...R.officials.map(o=>[o.role,o.name,o.email,o.mobile])],
+      'Nodal contacts':[['Institution','Name','Designation','Email','Mobile'],...R.nodal.map(n=>[n.who,n.name,n.designation,n.email,n.mobile])],
+      '2A Funds':[['Component',...fys.map(f=>'Disbursed FY '+f),...fys.map(f=>'Utilized FY '+f),'UC submitted (Y/N)','If No, reasons','Remarks'],...R.funds.map(f=>[f.name,...f.d,...f.u,f.uc,f.ucReason,f.remarks])],
+      '2B PIU':[['Name of position & sector','Status of engagement','Name of professional','Date of joining','Email','Mobile','Other remarks'],...(R.piu||[]).map(p=>[p.position,p.status,p.name,p.doj,p.email,p.mobile,p.remarks])],
+      '2D Activities':[['Project/Activity as per action plan','Current status','Action taken','Other remarks'],...(R.acts||[]).map(a=>[a.name,a.status,a.action,a.remarks])],
+      '2E Publications':[['Publication/Report proposed','Current status','Shared with NITI Aayog','Other remarks'],...(R.pubs||[]).map(p=>[p.name,p.status,p.shared,p.remarks])],
+      'Capacity building':[['Location of training','Level (State/District/Block)','No. of participants','Feedback received'],...R.cbRows.map(c=>[c.location,c.level,c.participants,c.feedback])]
+    };
+  }
+  dlTpl=(e)=>{
+    const k=e.currentTarget.dataset.tpl; if(!window.XLSX){ this.showToast('Spreadsheet library still loading, try again.'); return; }
+    const T={nfsNew:['NFS_User_Details',[['Sr. No.','Name','Designation','Department','Email','Mobile','District','Role on NFS']]],bp:['NFS_Best_Practices',[['Sr. No.','Title of best practice','Sector','District','Brief description','Status (Uploaded / Under review)','Link on NFS']]],pol:['NFS_Policies',[['Sr. No.','Policy title','Department','Date of notification','Sector','Link on NFS']]],cb:['NFS_Capacity_Building',[['Sr. No.','Date','Location','Level (State/District/Block)','No. of participants','Platform covered (NITI TARA / NFS)','Feedback']]]}[k];
+    const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(T[1]),'Template'); XLSX.writeFile(wb,T[0]+'_Goa.xlsx'); this.showToast(T[0].replace(/_/g,' ')+' template downloaded.');
+  }
+  downloadTemplate=()=>{
+    if(!window.XLSX){ this.showToast('Spreadsheet library still loading, try again.'); return; }
+    const wb=XLSX.utils.book_new(); const rows=this.templateRows();
+    Object.keys(rows).forEach(n=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows[n]),n));
+    XLSX.writeFile(wb,'SSM_AnnexureH_ReportBack_Goa.xlsx'); this.showToast('Annexure H template downloaded.');
+  }
+  uploadTemplate=(e)=>{
+    const f=e.target.files&&e.target.files[0]; if(!f) return; e.target.value='';
+    if(!window.XLSX){ this.showToast('Spreadsheet library still loading, try again.'); return; }
+    const rd=new FileReader();
+    rd.onload=(ev)=>{
+      try{
+        const wb=XLSX.read(ev.target.result,{type:'array'});
+        const S=v=>v===undefined||v===null?'':String(v);
+        const sh=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1}).slice(1).filter(r=>r.some(c=>S(c)!=='')):null;
+        const rep={...this.state.report,seeded:true}; let n=0;
+        const gen=sh('General'); if(gen){ const map={'Date':'date','Quarter':'quarter','Financial year':'fy','Name of the State':'state','Name of SIT / Nodal Department':'sit','URL of Website':'url','NFS nodal officer (name & contact)':'nfsNodal','NFS active registered users':'nfsActive','NFS new users to be added':'nfsNew','Best practices uploaded/submitted':'bpUp','Best practices under review':'bpRev','Policies posted':'pol','Capacity building sessions':'cb','Additional remarks':'remarks'}; gen.forEach(r=>{ const k=map[S(r[0]).trim()]; if(k&&S(r[1])){ rep[k]=S(r[1]); n++; } }); }
+        const off=sh('Officials'); if(off){ rep.officials=off.map(r=>({role:S(r[0]),name:S(r[1]),email:S(r[2]),mobile:S(r[3])})); n+=off.length; }
+        const nod=sh('Nodal contacts'); if(nod){ rep.nodal=nod.map(r=>({who:S(r[0]),name:S(r[1]),designation:S(r[2]),email:S(r[3]),mobile:S(r[4])})); n+=nod.length; }
+        const fu=sh('2A Funds'); if(fu){ rep.funds=rep.funds.map((x,i)=>{ const r=fu[i]; if(!r) return x; const uc=S(r[11]).trim().toUpperCase(); return {...x,d:[1,2,3,4,5].map(j=>this.fmtIN(S(r[j]))),u:[6,7,8,9,10].map(j=>this.fmtIN(S(r[j]))),uc:uc.startsWith('Y')?'Y':uc?'N':'',ucReason:S(r[12]),remarks:S(r[13])}; }); n+=fu.length; }
+        const piu=sh('2B PIU'); if(piu){ rep.piu=piu.map(r=>({position:S(r[0]),status:S(r[1]),name:S(r[2]),doj:S(r[3]),email:S(r[4]),mobile:S(r[5]),remarks:S(r[6])})); n+=piu.length; }
+        const ac=sh('2D Activities'); if(ac){ rep.acts=ac.map(r=>({name:S(r[0]),status:S(r[1]),action:S(r[2]),remarks:S(r[3])})); n+=ac.length; }
+        const pb=sh('2E Publications'); if(pb){ rep.pubs=pb.map(r=>({name:S(r[0]),status:S(r[1]),shared:S(r[2]),remarks:S(r[3])})); n+=pb.length; }
+        const cb=sh('Capacity building'); if(cb){ rep.cbRows=cb.map(r=>({location:S(r[0]),level:S(r[1]),participants:S(r[2]),feedback:S(r[3])})); n+=cb.length; }
+        this.setState({report:rep,reportOpen:true}); this.showToast(n?n+' entries imported from '+f.name+'. Review and submit.':'No recognised sheets in '+f.name+'. Use the downloaded template.');
+      }catch(err){ this.showToast('Could not read the file. Use the .xlsx template.'); }
+    };
+    rd.readAsArrayBuffer(f);
+  }
+  onUploadFile=(e)=>{ const f=e.target.files&&e.target.files[0]; this.setState({uploadFile:f?f.name:''}); }
+  downloadUcDraft=()=>{ this.showToast('Draft UC (GFR 12-C) downloaded. Get it signed and sealed, then upload the scanned copy.'); setTimeout(()=>window.print(),300); }
+  uploadScannedUc=(e)=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; e.target.value=''; const U=this.state.uc; if(!U.name||!U.designation){ this.showToast('Fill the signatory name and designation before uploading.'); return; } const now=this.stamp(Date.now()); this.setState(s=>({ucOpen:false,ucScan:f.name,ucSubmitted:s.uc.year,docs:[{fy:s.uc.year,dt:this.isoToday(),name:'Utilisation Certificate · GFR 12-C · '+f.name,cat:'Utilisation Certificate',amt:0,status:'Scanned UC uploaded',when:now},...s.docs]})); this.showToast('Scanned UC uploaded on '+now+'.'); }
+  submitUpload=()=>{ if(!this.state.uploadFile){ this.showToast('Choose a PDF first.'); return; } if(this.state.uploadDoc==='other'){ const s0=this.state; if(!s0.uploadTitle){ this.showToast('Enter a title for the document.'); return; } this.setState(s=>({uploadOpen:false,uploadDoc:'',uploadFile:'',docs:[{fy:s.fund.fy,dt:this.isoToday(),name:s.uploadTitle,cat:s.uploadCat,amt:0,status:'Uploaded',when:this.stamp(Date.now())},...s.docs]})); this.showToast('Document uploaded.'); return; } if(this.state.uploadDoc){ const k=this.state.uploadDoc,nm={notif:'Notification letter of SIT',org:'Organogram of SIT'}[k]; this.setState(s=>({uploadOpen:false,uploadDoc:'',oneTime:{...s.oneTime,[k]:s.uploadFile},uploadFile:'',docs:[{fy:'2026-27',dt:this.isoToday(),name:nm+' · '+s.uploadFile,amt:0,status:'Uploaded',when:this.stamp(Date.now())},...s.docs]})); this.showToast(nm+' uploaded.'); return; } this.setState(s=>({uploadOpen:false,uploadFile:'',docs:[{fy:'2024-25',name:'Utilisation Certificate · Q2',amt:0,status:'Submitted'},...s.docs]})); this.showToast('Document uploaded.'); }
+  confirmIcon(){
+    const h=React.createElement;
+    return h('span',{style:{width:48,height:48,borderRadius:'50%',background:'rgb(253,240,205)',display:'flex',alignItems:'center',justifyContent:'center',flex:'0 0 48px',animation:'sitPulse 1.4s ease-out infinite'}},
+      h('span',{style:{position:'relative',width:28,height:28,display:'block',animation:'sitDocIn 600ms cubic-bezier(.2,.8,.2,1) both'}},
+        h('span',{className:'material-icons',style:{fontSize:28,color:'rgb(176,124,44)',lineHeight:1}},'description'),
+        h('span',{className:'material-icons',style:{position:'absolute',right:-7,bottom:-5,fontSize:16,color:'rgb(18,137,55)',background:'#fff',borderRadius:'50%',lineHeight:1,animation:'sitDocIn 400ms 450ms cubic-bezier(.2,.8,.2,1) both'}},'check_circle')
+      ));
+  }
+  renderVals(){
+    const s=this.state, T=s.tables;
+    const cfDoc=this.cfView('docF',{dates:true}), cfFund=this.cfView('fundF',{}), cfPub=this.cfView('pubF',{}), cfAct=this.cfView('actF',{fyPh:'Year',fyPre:'',qPh:'Quarter',short:true});
+    const deco=(t)=>T[t].map(r=>({...r,open:!r.locked,bg:r.locked?'transparent':'rgb(255,251,240)',words:this.words(r.action).length,attachLabel:r.attachment||(r.locked?'—':'Attach file'),isOther:r.sector==='Other'}));
+    const fyd=s.fund.byFy[s.fund.fy]||{disbursed:0,cum:['','','',''],locked:[false,false,false,false]};
+    const q=s.fundQ, cumNow=this.num(fyd.cum[q]), cumPrev=q>0?this.num(fyd.cum[q-1]):0, fyUsed=(f)=>{for(let i=3;i>=0;i--) if(f.cum[i]) return this.num(f.cum[i]); return 0;};
+    const bal=fyd.disbursed-(cumNow||cumPrev); const qLabels=['Q1','Q2','Q3','Q4'];
+    const inc=(f,i)=>f.cum[i]?this.num(f.cum[i])-(i>0?this.num(f.cum[i-1]):0):null;
+    const inView=(fy)=>s.view==='all'||fy===s.view;
+    const docsV=s.docs.filter(d=>inView(d.fy)), fyV=Object.entries(s.fund.byFy).filter(([fy])=>inView(fy)).map(([,f])=>f);
+    const catOf=(d)=>d.cat||(d.name.startsWith('Sanction')?'Sanction Order':d.name.startsWith('Utilisation')?'Utilisation Certificate':d.name.startsWith('Quarterly')?'Report Back':d.name.startsWith('Government')||d.name.startsWith('Notification')?'Notification':'Others');
+    const docsC=docsV.filter(d=>{ const dt=this.dtOf(d); return (!cfDoc.fy||d.fy===cfDoc.fy)&&(!cfDoc.q||this.qOfIso(dt)===cfDoc.q)&&(!cfDoc.cat||catOf(d)===cfDoc.cat)&&(!cfDoc.from||dt>=cfDoc.from)&&(!cfDoc.to||dt<=cfDoc.to); });
+    const fundKeys=Object.keys(s.fund.byFy).filter(fy=>inView(fy)&&(!cfFund.fy||fy===cfFund.fy));
+    const colShow=(i)=>(!cfFund.q||cfFund.q==='Q'+(i+1))?'table-cell':'none';
+    const sanctioned=docsV.filter(d=>d.name.startsWith('Sanction')).reduce((a,d)=>a+d.amt,0);
+    const disbursed=fyV.reduce((a,f)=>a+f.disbursed,0);
+    const utilised=fyV.reduce((a,f)=>a+fyUsed(f),0);
+    const pct=disbursed?Math.round(utilised/disbursed*100):0;
+    const cnt=(t,st)=>T[t].filter(r=>r.locked&&r.status===st).length;
+    const kNfs=['polPub','polRev','bpPub','bpRev'].reduce((a,k)=>a+this.num(s.nfs[k]),0);
+    const tabDefs=[['docs','Documents','folder'],['team','Team structure','account_tree'],['funds','Funds','account_balance'],['acts','Activities','event'],['pubs','Publications','menu_book'],['nfs','NFS status','hub']];
+    const soCount=docsV.filter(d=>d.name.startsWith('Sanction')).length;
+    const C=s.confirm||{}; const isFinal=C.table==='activities';
+    const graceLeft=s.repSubmittedAt?Math.max(0,s.repSubmittedAt+this.GRACE-Date.now()):0, repEditable=s.repStatus==='draft'||graceLeft>0, repReadOnly=!repEditable&&!s.repUnlocked;
+    const stepDefs=[[1,'General details & team'],[2,'Funds & UC'],[3,'Activities & publications'],[4,'NFS, remarks & review']];
+    const ER=s.editReq||{}; const erText={activities:'This activity has already been submitted and is locked. Editing a submitted activity requires permission from the NITI Super Admin. Send a request and the row will unlock once it is approved.',report:'The 48-hour edit window for this report has passed. Changes now require approval from the NITI Super Admin. Send a request and the report will unlock once it is approved.',fund:'This quarter\'s fund figure was submitted more than 48 hours ago and is locked. Changes require approval from the NITI Super Admin.'}[ER.table]||'This entry was submitted more than 48 hours ago and is locked. Changes to team details require approval from the NITI Super Admin and are updated at the backend once approved.';
+    const splitQ=(r)=>{const [fy,qq]=(r.q||'').split(' '); return {...r,fy:fy||'',qq:qq||''};};
+    const actScoped=deco('activities').map(splitQ).filter(r=>inView(r.fy)), actV=actScoped.filter(r=>(!cfAct.status||r.status===cfAct.status)&&(!cfAct.q||r.qq===cfAct.q)&&(!cfAct.fy||r.fy===cfAct.fy));
+    const pubV=deco('pubs').map(splitQ).filter(r=>inView(r.fy)&&(!cfPub.fy||r.fy===cfPub.fy)&&(!cfPub.q||r.qq===cfPub.q));
+    const R=s.report, U=s.uc, idx=(arr)=>arr.map((x,i)=>({...x,idx:i,sr:i+1}));
+    const colSum=(k,j)=>R.funds.reduce((a,f)=>a+this.num(f[k][j]),0);
+    const ucSanc=U.letters.reduce((a,l)=>a+this.num(l.amount),0), ucBal=ucSanc+this.num(U.unspent)-this.num(U.utilised);
+    return {
+      stateName:'Goa', sitName:'Goa State Institution for Transformation (GSIT)', sitShort:'GSIT', lkiName:'Goa University',
+      lkiView:s.lkiView, toggleLki:this.toggleLki, scopeName:s.lkiView?'Goa University (LKI)':'Goa State Institution for Transformation (GSIT)',
+      lkiBtnLabel:s.lkiView?'Viewing LKI · Goa University':'View LKI · Goa University', lkiBtnIcon:s.lkiView?'visibility':'school', lkiBtnBg:s.lkiView?'rgb(84,58,37)':'#fff', lkiBtnFg:s.lkiView?'#fff':'rgb(84,58,37)',
+      viewLabel:s.view==='all'?'Cumulative':'FY '+s.view, viewAll:()=>this.setMaster('all'), viewFySel:s.view==='all'?'':s.view, onViewFy:(e)=>this.setMaster(e.target.value),
+      allBg:s.view==='all'?'rgb(84,58,37)':'transparent', allFg:s.view==='all'?'#fff':'rgb(84,58,37)', fyBg:s.view==='all'?'transparent':'rgb(84,58,37)', fyFg:s.view==='all'?'rgb(84,58,37)':'#fff',
+      docsScope:(s.view==='all'?'All financial years':'Showing FY '+s.view)+(docsC.length!==docsV.length?' · '+docsC.length+' of '+docsV.length+' shown':''),
+      cfDoc, cfFund, cfPub, cfAct, fundsScope:s.view==='all'?'all years':'FY '+s.view, fundCols:{c0:colShow(0),c1:colShow(1),c2:colShow(2),c3:colShow(3)},
+      reqTeamEdit:()=>this.setState({editReq:{table:'leadership',id:'team'}}),
+      editReqOpen:!!s.editReq, editReqText:erText, editReason:s.editReason, onEditReason:this.onEditReason, closeEditReq:()=>this.setState({editReq:null,editReason:''}), sendEditReq:this.sendEditReq,
+      confirmTitle:isFinal?'Final submission':'Submit this entry?', confirmNote:isFinal?'This is a one-time submission for this activity. Please review the type, status and action taken before you confirm.':'Submitted entries are visible to NITI Aayog. You can still edit them later.', confirmFinal:isFinal, confirmCta:isFinal?'Yes, submit finally':'Yes, submit', confirmCancel:isFinal?'Review again':'Not now',
+      menuOpen:s.menuOpen, toggleMenu:()=>this.setState({menuOpen:!s.menuOpen}),
+      profileOpen:s.profileOpen, openProfile:()=>this.setState({profileOpen:true,menuOpen:false}), closeProfile:()=>this.setState({profileOpen:false}),
+      aboutOpen:s.aboutOpen, openAbout:()=>this.setState({aboutOpen:true,menuOpen:false}), closeAbout:()=>this.setState({aboutOpen:false}),
+      aboutDraft:s.about.draft, aboutWords:this.words(s.about.draft).length, aboutLocked:s.about.status==='pending', aboutEditable:s.about.status!=='pending', aboutHasLive:s.about.status!=='draft',
+      withdrawAbout:()=>this.setState(s2=>({about:{...s2.about,status:'edited'}})),
+      aboutBadge:{live:'Live',pending:'Awaiting approval',edited:'Unsent changes',draft:'Draft'}[s.about.status],
+      aboutBadgeBg:{live:'var(--green-100)',pending:'rgb(253,240,205)',edited:'rgb(239,231,211)',draft:'rgb(239,231,211)'}[s.about.status],
+      aboutBadgeFg:{live:'var(--green-600)',pending:'rgb(176,124,44)',edited:'rgb(84,58,37)',draft:'rgb(84,58,37)'}[s.about.status],
+      aboutBannerBg:{live:'var(--green-100)',pending:'rgb(253,240,205)',edited:'rgb(239,231,211)',draft:'rgb(239,231,211)'}[s.about.status],
+      aboutIcon:{live:'public',pending:'hourglass_top',edited:'edit',draft:'edit'}[s.about.status],
+      aboutBannerText:{live:'This version is live on the SSM website.',pending:'Sent to NITI Super Admin. The live version stays up until this is approved.',edited:'You have changes that are not yet sent for approval. The website still shows the last approved version.',draft:'Not yet published.'}[s.about.status],
+      viewLki:()=>this.showToast('LKI view opens this same page scoped to Goa University.'),
+      openUpload:(e)=>this.setState({uploadOpen:true,uploadDoc:(e&&e.currentTarget&&e.currentTarget.dataset.doc)||'',uploadCat:'Others',uploadTitle:''}), uploadIsOther:s.uploadDoc==='other', uploadTitleHead:s.uploadDoc==='other'?'Upload document':s.uploadDoc==='org'?'Upload organogram of SIT':'Upload notification letter of SIT', uploadSub:s.uploadDoc==='other'?'Choose a category, give the document a title and attach the signed PDF.':'Signed PDF only. This document is uploaded once.', uploadCat:s.uploadCat, uploadTitle:s.uploadTitle, onUploadCat:(e)=>this.setState({uploadCat:e.target.value}), onUploadTitle:(e)=>this.setState({uploadTitle:e.target.value}),
+      downloadUcDraft:this.downloadUcDraft, uploadScannedUc:this.uploadScannedUc, ucScanLabel:s.ucScan||'Upload scanned UC', closeUpload:()=>this.setState({uploadOpen:false,uploadFile:''}), uploadOpen:s.uploadOpen, uploadLabel:s.uploadFile||'Choose PDF', onUploadFile:this.onUploadFile, submitUpload:this.submitUpload,
+      oneTime:[{key:'notif',name:'Notification letter of SIT',sub:'Government notification constituting the SIT',icon:'gavel'},{key:'org',name:'Organogram of SIT',sub:'Approved structure with positions',icon:'account_tree'}].map(o=>({...o,pending:!s.oneTime[o.key],uploaded:!!s.oneTime[o.key],ic:s.oneTime[o.key]?'var(--green-600)':'rgb(176,124,44)',sub:s.oneTime[o.key]||o.sub})),
+      repSteps:stepDefs.map(([n,label])=>{const cur=s.step===n,done=s.step>n;return {n,label,go:()=>this.setState({step:n}),done,notDone:!done,bg:cur||done?'rgb(84,58,37)':'#fff',fg:cur||done?'#fff':'var(--ink-500)',bd:cur||done?'rgb(84,58,37)':'var(--border-strong)',lc:cur?'var(--ink-900)':'var(--ink-500)',line:n<4?(done?'rgb(84,58,37)':'var(--border-soft)'):'transparent'};}),
+      step1:s.step===1, step2:s.step===2, step3:s.step===3, step4:s.step===4, stepHasPrev:s.step>1, stepHasNext:s.step<4, stepIsLast:s.step===4,
+      stepPrev:()=>this.setState(s2=>({step:Math.max(1,s2.step-1)})), stepNext:()=>this.setState(s2=>({step:Math.min(4,s2.step+1)})), saveDraft:this.saveDraft,
+      repSubmitted:s.repStatus!=='draft', repReadOnly, repSubmitOpacity:repReadOnly?0.5:1, repSubmitLabel:s.repStatus==='draft'?'Submit report':'Resubmit report', repDraftLabel:s.repStatus==='draft'?'Save draft and close':'Close',
+      repStLabel:{draft:s.repSavedAt?'Draft saved':'Draft',submitted:'Submitted',signed:'Signed copy uploaded'}[s.repStatus], repStIcon:{draft:'edit_note',submitted:'check_circle',signed:'verified'}[s.repStatus], repStBg:{draft:'rgb(239,231,211)',submitted:'var(--green-100)',signed:'var(--green-100)'}[s.repStatus], repStFg:{draft:'rgb(84,58,37)',submitted:'var(--green-600)',signed:'var(--green-600)'}[s.repStatus],
+      repStamp:s.repStatus==='draft'?(s.repSavedAt?'Draft saved '+s.repSavedAt:'Not yet submitted'):'Submitted on '+this.stamp(s.repSubmittedAt)+(s.repDownloadedAt?' · PDF downloaded '+s.repDownloadedAt:''),
+      repFootStamp:s.repStatus==='draft'?(s.repSavedAt?'Last saved '+s.repSavedAt:'Unsaved draft'):(graceLeft>0?'Editable until '+this.stamp(s.repSubmittedAt+this.GRACE):'Edit window closed · '+(s.repReqSent?'edit request pending with NITI Super Admin':'changes need NITI Super Admin approval')),
+      repLockedBanner:s.repStatus!=='draft', repBannerBg:graceLeft>0?'var(--green-100)':'rgb(253,240,205)', repBannerIc:graceLeft>0?'var(--green-600)':'rgb(176,124,44)', repBannerIcon:graceLeft>0?'schedule':'lock',
+      repBannerText:graceLeft>0?'Submitted on '+this.stamp(s.repSubmittedAt)+'. You can still edit and resubmit until '+this.stamp(s.repSubmittedAt+this.GRACE)+'.':(s.repReqSent?'Edit request sent to NITI Super Admin. The report unlocks once approved.':'The 48-hour edit window has closed. This report is locked; request NITI Super Admin approval to make changes.'),
+      repCanRequest:!repEditable&&!s.repReqSent, reqReportEdit:()=>this.setState({editReq:{table:'report',id:'report'}}), repSignedLabel:s.repSigned||'Upload signed PDF', downloadPdf:this.downloadPdf, uploadSigned:this.uploadSigned,
+      prevQuarter:(()=>{const qi=['Q1','Q2','Q3','Q4'].indexOf(R.quarter); if(qi<=0){const [y1,y2]=R.fy.split('-').map(Number); return 'Q4 '+(y1-1)+'-'+String(y1).slice(-2);} return 'Q'+qi+' '+R.fy;})(), hasPrev:R.quarter!=='Q1'||R.fy!=='2026-27',
+      repSummary:[{label:'Period',value:'FY '+R.fy+' · '+R.quarter},{label:'Officials listed',value:R.officials.filter(o=>o.name).length+' of '+R.officials.length},{label:'PIU professionals',value:(R.piu||[]).length},{label:'Funds utilised · FY '+R.fy,value:'₹ '+(this.fmtIN(colSum('u',0))||'0')},{label:'Activities',value:(R.acts||[]).length},{label:'Publications',value:(R.pubs||[]).length},{label:'NFS active users',value:R.nfsActive||'—'}],
+      kSanctioned:this.cr(sanctioned), kSanctionedSub:soCount+' sanction orders', kDisbursed:this.cr(disbursed), kUtilised:this.cr(utilised), kUtilPct:pct, kUtilBar:Math.min(100,pct)+'%',
+      kSanctionedA:this.anim(this.cr(sanctioned)), kDisbursedA:this.anim(this.cr(disbursed)), kUtilisedA:this.anim(this.cr(utilised)), kUtilPctA:this.anim(pct), kNfsA:this.anim(kNfs),
+      kPiu:s.lkiView?cnt('piu','Joined')+T.leadership.length:cnt('piu','Joined'), kMne:cnt('mne','Joined'), kPiuA:this.anim(s.lkiView?cnt('piu','Joined')+T.leadership.length:cnt('piu','Joined')), kMneA:this.anim(cnt('mne','Joined')), kPubsA:this.anim(cnt('pubs','Completed')), kWorkshopsA:this.anim(T.activities.filter(r=>r.locked&&r.type==='Workshops / Conferences'&&r.status!=='Yet to be initiated').length), notLki:!s.lkiView, kTeamTitle:s.lkiView?'Team':'PIU / M&E Unit Members', kPiuLabel:s.lkiView?'Team members':'PIU joined', kPubs:cnt('pubs','Completed'), kWorkshops:T.activities.filter(r=>r.locked&&r.type==='Workshops / Conferences'&&r.status!=='Yet to be initiated').length, kNfs,
+      openReport:this.openReport, closeReport:()=>this.setState({reportOpen:false}), reportOpen:s.reportOpen, reportPeriod:'FY '+R.fy+' · '+R.quarter,
+      rep:{...R,nfsNewFileT:R.nfsNewFile||'Upload filled',bpFileT:R.bpFile||'Upload filled',polFileT:R.polFile||'Upload filled',cbFileT:R.cbFile||'Upload filled'}, repFys:this.repFys,
+      repOfficials:idx(R.officials), repNodal:idx(R.nodal).map(o=>({...o,nameT:o.name||'—',designationT:o.designation||'—',emailT:o.email||'—',mobileT:o.mobile||'—'})), nfsNodalT:R.nfsNodal||'—', repPiu:idx(R.piu||[]), repActs:idx(R.acts||[]).map(r=>({...r,notDone:!r.done,fileT:r.file||'Attach PDF',bg:r.done?'rgb(250,247,240)':'transparent'})), repPubs:idx(R.pubs||[]).map(r=>({...r,notDone:!r.done,fileT:r.file||'Attach PDF',bg:r.done?'rgb(250,247,240)':'transparent'})), repCb:idx(R.cbRows),
+      repFunds:R.funds.map((f,i)=>{const b=this.num(f.d[0])-this.num(f.u[0]);return {...f,idx:i,sr:i+1,d0:f.d[0],d0T:'₹ '+(this.fmtIN(f.d[0])||'0'),u0:f.u[0],bal:(b<0?'− ':'')+'₹ '+(this.fmtIN(Math.abs(b))||'0'),balColor:b<0?'var(--red-600)':'var(--ink-900)'};}),
+      repFundTot:{d:'₹ '+(this.fmtIN(colSum('d',0))||'0'),u:'₹ '+(this.fmtIN(colSum('u',0))||'0'),bal:'₹ '+(this.fmtIN(colSum('d',0)-colSum('u',0))||'0')},
+      ucIsQ4:true, ucNotQ4:false, ucEnabled:s.ucEnabled, ucNotEnabled:!s.ucEnabled, enableUc:()=>{this.setState({ucEnabled:true}); this.showToast('Utilization Certificate enabled for '+R.quarter+' FY '+R.fy+'.');},
+      ucBoxBg:s.ucEnabled?'rgb(232,240,252)':'#fff', ucBoxBd:s.ucEnabled?'rgb(170,196,236)':'var(--border-strong)', ucBoxIc:'rgb(30,80,160)', ucBoxIcon:s.ucEnabled?'verified':'lock_open',
+      onRep:this.onRep, addRep:this.addRep, delRep:this.delRep,
+      ucOpen:s.ucOpen, openUc:()=>this.setState(s2=>({ucOpen:true,uc:{...s2.uc,year:s2.uc.year||s2.report.fy}})), closeUc:()=>this.setState({ucOpen:false}), ucStatusText:s.ucSubmitted?'Scanned UC uploaded for FY '+s.ucSubmitted+'.':(s.ucEnabled?'Enabled for '+R.quarter+' by the NITI Super Admin. Fill the draft, download it for signature and upload the scanned copy.':'The NITI Super Admin enables the UC for the quarter. It is locked until then.'),
+      uc:U, ucLetters:idx(U.letters), ucSanctioned:this.fmtIN(ucSanc)||'0', ucBalance:(ucBal<0?'− ':'')+(this.fmtIN(Math.abs(ucBal))||'0'), ucBalColor:ucBal<0?'var(--red-600)':'var(--ink-900)',
+      ucComps:U.comps.map((c,i)=>{const r=(parseFloat(c.sanc)||0)-(parseFloat(c.util)||0); return {...c,idx:i,sr:i+1,remaining:r.toFixed(2),remColor:r<0?'var(--red-600)':'var(--ink-900)'};}),
+      ucTot:{sanc:U.comps.reduce((a,c)=>a+(parseFloat(c.sanc)||0),0).toFixed(2),util:U.comps.reduce((a,c)=>a+(parseFloat(c.util)||0),0).toFixed(2),rem:U.comps.reduce((a,c)=>a+(parseFloat(c.sanc)||0)-(parseFloat(c.util)||0),0).toFixed(2)},
+      ucChecks:U.checks.map((v,i)=>({v,idx:i,sr:i+1})), ucSealLabel:U.seal||'Upload scanned seal and signature', onUc:this.onUc, addUc:this.addUc, delUc:this.delUc,
+      downloadTemplate:this.downloadTemplate, uploadTemplate:this.uploadTemplate, dlTpl:this.dlTpl,
+      tabs:tabDefs.map(([k,label,icon])=>({label,icon,onPick:()=>this.setState({tab:k}),line:s.tab===k?'rgb(176,124,44)':'transparent',fg:s.tab===k?'rgb(84,58,37)':'var(--ink-500)'})),
+      tabDocs:s.tab==='docs', tabTeam:s.tab==='team', tabFunds:s.tab==='funds', tabActs:s.tab==='acts', tabPubs:s.tab==='pubs', tabNfs:s.tab==='nfs',
+      docs:docsC.map(d=>({...d,cat:catOf(d),when:d.when||this.fmtD(this.dtOf(d))||'—',amount:d.amt?'₹ '+this.fmtIN(d.amt):'—',color:['Issued','Uploaded','Signed copy uploaded'].includes(d.status)?'var(--green-600)':'rgb(176,124,44)'})),
+      leadRows:deco('leadership'), piuRows:deco('piu'), mneRows:deco('mne'), actRows:actV, pubRows:pubV,
+      hasDocs:docsC.length>0, hasLead:T.leadership.length>0, hasPiu:T.piu.length>0, hasMne:T.mne.length>0, hasPubs:pubV.length>0, hasFunds:fundKeys.length>0, actPadB:actV.length===0?'14px':'0',
+      noDocs:docsC.length===0, noLead:T.leadership.length===0, noPiu:T.piu.length===0, noMne:T.mne.length===0, noActs:actV.length===0, noPubs:pubV.length===0, noPubsText:T.pubs.length===0?'No publications have been reported yet.':'No publications match the selected period.', noFunds:fundKeys.length===0, viewLabelLower:s.view==='all'?'the selected period':'FY '+s.view,
+      actQuarters:this.actQuarters, actFStatus:cfAct.status, actFQ:cfAct.q, actFY:cfAct.fy, onActFY:cfAct.onFy, onActFStatus:cfAct.onStatus, onActFQ:cfAct.onQ, actCount:actV.length+' of '+actScoped.length,
+      cntLead:T.leadership.filter(r=>r.locked).length, cntPiuJoined:cnt('piu','Joined'), cntPiuVacant:cnt('piu','Vacant'), cntMneJoined:cnt('mne','Joined'), cntMneVacant:cnt('mne','Vacant'),
+      addLead:()=>this.addRow('leadership'), addPiu:()=>this.addRow('piu'), addMne:()=>this.addRow('mne'), addAct:()=>this.addRow('activities'), addPub:()=>this.addRow('pubs'),
+      sectors:this.sectors, fyOptions:this.fyOptions,
+      fundFy:s.fund.fy, onFundFy:(e)=>this.setState({fund:{...s.fund,fy:e.target.value}}), fundQ:String(q), onFundQ:(e)=>this.setState({fundQ:+e.target.value}), fundQLabel:qLabels[q]+' '+s.fund.fy,
+      fund:{cum:fyd.cum[q],prev:'₹ '+(this.fmtIN(cumPrev)||'0'),disbursed:fyd.disbursed?'₹ '+this.fmtIN(fyd.disbursed):'Not yet disbursed',delta:'₹ '+(this.fmtIN(Math.max(0,cumNow-cumPrev))||'0'),pct:fyd.disbursed?Math.round((cumNow||cumPrev)/fyd.disbursed*100):0,balance:(bal<0?'− ':'')+'₹ '+(this.fmtIN(Math.abs(bal))||'0'),balColor:bal<0?'var(--red-600)':'var(--ink-900)',locked:!!fyd.locked[q],open:!fyd.locked[q],bg:fyd.locked[q]?'transparent':'rgb(255,251,240)',hint:cumNow&&cumNow<cumPrev?'Must be at least the previous quarter figure':cumNow>fyd.disbursed?'Exceeds disbursed amount':'Total utilised till end of '+qLabels[q],hintColor:(cumNow&&cumNow<cumPrev)||cumNow>fyd.disbursed?'var(--red-600)':'var(--ink-500)'},
+      fundRows:Object.entries(s.fund.byFy).filter(([fy])=>fundKeys.includes(fy)).sort((a,b)=>b[0].localeCompare(a[0])).map(([fy,f])=>{const used=fyUsed(f),b=f.disbursed-used,allLocked=f.locked.every(Boolean),any=f.locked.some(Boolean),cell=(i)=>{const v=inc(f,i);return v===null?'—':'₹ '+(this.fmtIN(v)||'0');};return {fy,disbursed:f.disbursed?'₹ '+this.fmtIN(f.disbursed):'—',q0:cell(0),q1:cell(1),q2:cell(2),q3:cell(3),c0:colShow(0),c1:colShow(1),c2:colShow(2),c3:colShow(3),total:'₹ '+(this.fmtIN(used)||'0'),balance:(b<0?'− ':'')+'₹ '+(this.fmtIN(Math.abs(b))||'0'),balColor:b<0?'var(--red-600)':'var(--ink-900)',st:f.st||(allLocked?'Completed':any?'In progress':'Not started'),stFg:(f.st||(allLocked?'Completed':''))==='Completed'?'var(--green-600)':(f.st||any)?'rgb(176,124,44)':'var(--ink-500)',bg:fy===s.fund.fy?'rgb(255,251,240)':'transparent'};}),
+      nfs:{...s.nfs,open:!s.nfs.locked},
+      onCell:this.onCell, onTick:this.onTick, onEdit:this.onEdit, onCross:this.onCross,
+      confirmIcon:this.confirmIcon(),
+      confirmOpen:!!s.confirm, confirmText:s.confirm?s.confirm.text:'', cancelConfirm:()=>this.setState({confirm:null}), doConfirm:this.doConfirm,
+      toastOn:!!s.toast, toast:s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
